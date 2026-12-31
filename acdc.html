@@ -1032,4 +1032,305 @@
             ctx.moveTo(3, -68); ctx.lineTo(8, -135);
             ctx.moveTo(0, -72); ctx.lineTo(-48, -68); ctx.lineTo(-62, 20);
             ctx.moveTo(0, -72); ctx.lineTo(48, -68); ctx.lineTo(62, 20);
-            ctx.move
+                        ctx.moveTo(0, 34); ctx.lineTo(-22, 56); ctx.lineTo(-22, 164);
+            ctx.moveTo(0, 34); ctx.lineTo(22, 56); ctx.lineTo(22, 164);
+            ctx.stroke();
+          }
+
+          if (state.layers.skeleton) {
+            const shift = fracture * 14;
+            ctx.strokeStyle = isRelativistic ? '#ede9fe' : isPlasma ? '#ffedd5' : '#e2e8f0';
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, -140 - shift * 0.3, 17, 21, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(-6.5, -140 - shift * 0.3, 4, 3.2, 0, 0, Math.PI * 2);
+            ctx.ellipse(6.5, -140 - shift * 0.3, 4, 3.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let y = -112; y <= 22; y += 9.5) {
+              const wob = fracture * Math.sin(y * 0.25) * 6;
+              ctx.beginPath();
+              ctx.rect(-4.5 + wob, y, 9, 5);
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.moveTo(0, -82); ctx.lineTo(0, -40);
+            ctx.moveTo(0, -82); ctx.quadraticCurveTo(-24, -88, -45, -78);
+            ctx.moveTo(0, -82); ctx.quadraticCurveTo(24, -88, 45, -78);
+            ctx.stroke();
+
+            for (let r = 0; r < 7; r++) {
+              const ry = -76 + r * 8.2;
+              const rw = 28 - Math.abs(r - 2.5) * 2;
+              ctx.beginPath();
+              ctx.moveTo(-2, ry); ctx.quadraticCurveTo(-rw, ry - 2, -rw * 0.85, ry + 6);
+              ctx.moveTo(2, ry); ctx.quadraticCurveTo(rw, ry - 2, rw * 0.85, ry + 6);
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.moveTo(-27, 30); ctx.quadraticCurveTo(0, 18, 27, 30);
+            ctx.lineTo(16, 52); ctx.lineTo(-16, 52); ctx.closePath();
+            ctx.stroke();
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-46, -76); ctx.lineTo(-55 - shift * 0.4, -22); ctx.lineTo(-62 - shift * 0.8, 34);
+            ctx.moveTo(46, -76); ctx.lineTo(55 + shift * 0.4, -22); ctx.lineTo(62 + shift * 0.8, 34);
+            ctx.moveTo(-21, 50); ctx.lineTo(-22 - shift * 0.4, 118); ctx.lineTo(-22 - shift * 0.8, 182);
+            ctx.moveTo(21, 50); ctx.lineTo(22 + shift * 0.4, 118); ctx.lineTo(22 + shift * 0.8, 182);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+
+          // Particles
+          if (bloodLevel > 0.08 || isPlasma || isRelativistic || (isAccel && state.progress > 0.05)) {
+            ctx.save();
+            const intensity = isRelativistic ? impulse : isPlasma ? impulse : Math.max(bloodLevel, isAccel ? comp * 0.7 : 0);
+            const spread = intensity * 210 * scale;
+            const count = isPlasma || isRelativistic ? particles.length : Math.floor(40 + intensity * 95);
+            for (let i = 0; i < count; i++) {
+              const pt = particles[i];
+              const px = cx + Math.cos(pt.angle) * (pt.dist * spread);
+              const py = isAccel
+                ? cy + pt.originY * 0.6 * scale + intensity * 120 * scale
+                : cy + pt.originY * 0.25 * scale + Math.sin(pt.angle) * (pt.dist * spread);
+
+              if (isRelativistic) ctx.fillStyle = i % 2 === 0 ? 'rgba(196,181,253,0.85)' : 'rgba(125,211,252,0.8)';
+              else if (isPlasma) ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(251,146,60,0.8)';
+              else if (pt.type === 'bone') ctx.fillStyle = 'rgba(226,232,240,0.9)';
+              else ctx.fillStyle = 'rgba(220,38,38,0.8)';
+
+              if (isAccel) {
+                ctx.strokeStyle = ctx.fillStyle;
+                ctx.lineWidth = pt.size * 0.6;
+                ctx.beginPath();
+                ctx.moveTo(px, py - pt.streak * 2.5 * intensity);
+                ctx.lineTo(px, py + pt.streak * intensity);
+                ctx.stroke();
+              } else {
+                ctx.beginPath();
+                ctx.arc(px, py, pt.size * (0.55 + intensity * 0.5), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.restore();
+          }
+
+          // Force Vectors
+          if (state.layers.vectors) {
+            const len = (26 + speedNorm * 52) * scale;
+            const color = isAccel ? '#fbbf24' : p.regime.color;
+            [-85, -28, 28, 85].forEach((dx) => {
+              if (isAccel) {
+                drawArrow(cx + dx * scale, cy + 195 * scale, cx + dx * scale, cy + 195 * scale - len, color, 2.4);
+              } else {
+                drawArrow(cx + dx * scale, cy - 195 * scale, cx + dx * scale, cy - 195 * scale + len, color, 2.4);
+              }
+            });
+          }
+        } catch (err) {
+          errorBanner.classList.remove('hidden');
+          errorBanner.textContent = 'Render error: ' + err.message;
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        const w = Math.max(300, rect.width || container.clientWidth || 320);
+        const h = Math.max(340, rect.height || container.clientHeight || 360);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      function setPlayBtnUI() {
+        $('playIcon').textContent = state.playing ? '❚❚' : '▶';
+        $('playText').textContent = state.playing ? 'PAUSE' : 'PLAY';
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        const isAccel = mode === 'accel';
+        $('modeDecelBtn').className = isAccel
+          ? 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400 hover:border-cyan-500/50 hover:text-cyan-200'
+          : 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-cyan-500/20 border-cyan-400 text-cyan-200';
+        $('modeAccelBtn').className = isAccel
+          ? 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-amber-500/20 border-amber-400 text-amber-200'
+          : 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400 hover:border-amber-500/50 hover:text-amber-200';
+        updateTelemetry();
+        render();
+      }
+
+      function applyPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        state.velocityMph = Math.min(V_MAX_MPH, Math.max(V_MIN_MPH, preset.mph));
+        state.autoStopDist = preset.autoStop !== false;
+        $('autoStopDistToggle').checked = state.autoStopDist;
+        if (!state.autoStopDist && preset.stopM) {
+          state.stoppingDistanceM = preset.stopM;
+          $('stopDistSlider').value = Math.round(distToSlider(preset.stopM));
+        }
+        $('speedLogSlider').value = mphToSlider(state.velocityMph);
+        $('velocityInput').value = state.velocityMph >= 100 ? Math.round(state.velocityMph) : state.velocityMph.toFixed(1);
+        $('speedPresetSelect').value = key;
+        updateTelemetry();
+        render();
+      }
+
+      // Animation loop
+      let lastTs = null;
+      function loop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.1, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+
+        if (state.playing) {
+          state.progress += dt / getPlaybackDurationSec();
+          if (state.progress >= 1.0) {
+            state.progress = 1.0;
+            state.playing = false;
+            setPlayBtnUI();
+          }
+          $('timeScrubber').value = Math.round(state.progress * 1000);
+          updateTelemetry();
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Event bindings
+      $('modeDecelBtn').addEventListener('click', () => setMode('decel'));
+      $('modeAccelBtn').addEventListener('click', () => setMode('accel'));
+
+      $('speedLogSlider').addEventListener('input', (e) => {
+        state.velocityMph = sliderToMph(e.target.value);
+        $('velocityInput').value = state.velocityMph >= 100 ? Math.round(state.velocityMph) : state.velocityMph.toFixed(1);
+        updateTelemetry();
+      });
+
+      $('velocityInput').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (isFinite(val) && val > 0) {
+          state.velocityMph = Math.min(V_MAX_MPH, Math.max(1, val));
+          $('speedLogSlider').value = mphToSlider(state.velocityMph);
+          updateTelemetry();
+        }
+      });
+
+      $('speedPresetSelect').addEventListener('change', (e) => applyPreset(e.target.value));
+
+      $('weightInput').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (isFinite(val) && val > 0) {
+          state.subjectWeightLb = val;
+          updateTelemetry();
+        }
+      });
+
+      $('stopDistSlider').addEventListener('input', (e) => {
+        state.autoStopDist = false;
+        $('autoStopDistToggle').checked = false;
+        state.stoppingDistanceM = sliderToDist(e.target.value);
+        updateTelemetry();
+      });
+
+      $('autoStopDistToggle').addEventListener('change', (e) => {
+        state.autoStopDist = e.target.checked;
+        updateTelemetry();
+      });
+
+      $('timeScrubber').addEventListener('input', (e) => {
+        state.playing = false;
+        setPlayBtnUI();
+        state.progress = Math.max(0, Math.min(1, Number(e.target.value) / 1000));
+        updateTelemetry();
+      });
+
+      $('playPauseBtn').addEventListener('click', () => {
+        if (state.progress >= 0.999) {
+          state.progress = 0;
+          $('timeScrubber').value = 0;
+        }
+        state.playing = !state.playing;
+        lastTs = null;
+        setPlayBtnUI();
+      });
+
+      $('stepBtn').addEventListener('click', () => {
+        state.playing = false;
+        setPlayBtnUI();
+        state.progress = Math.min(1, state.progress + 0.02);
+        $('timeScrubber').value = Math.round(state.progress * 1000);
+        updateTelemetry();
+      });
+
+      $('resetBtn').addEventListener('click', () => {
+        state.playing = false;
+        setPlayBtnUI();
+        state.progress = 0;
+        $('timeScrubber').value = 0;
+        updateTelemetry();
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.playbackSpeed = parseFloat(btn.dataset.speed) || 1.0;
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2 py-1 rounded text-slate-400 hover:text-slate-200 cursor-pointer';
+          });
+          btn.className = 'speed-btn px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 cursor-pointer';
+          updateTelemetry();
+        });
+      });
+
+      document.querySelectorAll('.alt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.altKey = btn.dataset.alt;
+          document.querySelectorAll('.alt-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-cyan-500/20 border border-cyan-400 text-cyan-200 cursor-pointer'
+              : 'alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer';
+          });
+          updateTelemetry();
+          render();
+        });
+      });
+
+      document.querySelectorAll('.suit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.suitKey = btn.dataset.suit;
+          document.querySelectorAll('.suit-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-amber-500/20 border border-amber-400 text-amber-200 cursor-pointer'
+              : 'suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer';
+          });
+          updateTelemetry();
+        });
+      });
+
+      $('toggleMuscle').addEventListener('change', (e) => { state.layers.muscle = e.target.checked; });
+      $('toggleSkeleton').addEventListener('change', (e) => { state.layers.skeleton = e.target.checked; });
+      $('toggleVascular').addEventListener('change', (e) => { state.layers.vascular = e.target.checked; });
+      $('toggleVectors').addEventListener('change', (e) => { state.layers.vectors = e.target.checked; });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(container);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      // Start immediately
+      resizeCanvas();
+      applyPreset('challenger');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
