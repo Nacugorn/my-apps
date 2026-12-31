@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AcDc 3D — Sculpted Biomech & Aero Rig</title>
+  <title>AcDc 3D — Sculpted Biomech & Liquefaction Rig</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,7 @@
             AcDc <span class="text-violet-300 font-mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/30">3D PRO</span>
             <span id="headerModePill" class="text-cyan-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30">IMPACT</span>
           </h1>
-          <p class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Accelerate / Decelerate · Sculpted Biomech &amp; Thermal Rig</p>
+          <p class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Accelerate / Decelerate · Biomech, Thermal &amp; Liquefaction Rig</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 text-[11px] font-mono flex-wrap">
@@ -72,8 +72,13 @@
           <div class="pointer-events-none absolute top-2 left-2 text-[10px] font-mono text-slate-400 bg-slate-950/70 px-2 py-1 rounded border border-slate-800/80">
             Drag to orbit · Pinch/scroll to zoom
           </div>
-          <div id="fireStatusBadge" class="hidden pointer-events-none absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-1 rounded border bg-orange-950/80 border-orange-500/70 text-orange-300 animate-pulse">
-            THERMAL IGNITION
+          <div class="pointer-events-none absolute top-2 right-2 flex flex-col gap-1 items-end">
+            <div id="fireStatusBadge" class="hidden text-[10px] font-mono font-bold px-2 py-1 rounded border bg-orange-950/80 border-orange-500/70 text-orange-300 animate-pulse">
+              THERMAL IGNITION
+            </div>
+            <div id="liquefyStatusBadge" class="hidden text-[10px] font-mono font-bold px-2 py-1 rounded border bg-rose-950/85 border-rose-500/80 text-rose-200 animate-pulse">
+              LIQUEFACTION
+            </div>
           </div>
         </div>
 
@@ -140,9 +145,10 @@
           <div class="rounded bg-slate-950/70 border border-slate-800 px-2 py-1 text-center"><div class="text-slate-500">GAMMA</div><div id="gammaReadout" class="text-violet-300 font-semibold">1.0000</div></div>
         </div>
         <select id="speedPresetSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-200 font-mono text-xs cursor-pointer">
+          <option value="" selected disabled>Select a preset...</option>
           <option value="rigid10">10 mph — Rigid Bump (5 mm)</option>
           <option value="crash40">40 mph — Severe Car Crash</option>
-          <option value="challenger" selected>217 mph — Challenger Impact</option>
+          <option value="liquefy500">500 mph — Tissue Liquefaction</option>
           <option value="mach26">2,000 mph — Mach 2.6 (~205 °C Scorch)</option>
           <option value="mach3">2,300 mph — Mach 3 (~385 °C Fire/Shred)</option>
           <option value="flash10">7,673 mph — Flash Mach 10 (Plasma)</option>
@@ -240,7 +246,6 @@
       vacuum: { label: 'Vacuum',    rho: 0,      tempK: 2.7,    speedOfSound: 0 }
     };
 
-    // Real-world approximate scorch & ignition temps (°C)
     const SUIT_PRESETS = {
       everyday:  { label: 'Everyday',    tearPsi: 12,   scorchC: 200, igniteC: 350, color: '#2563eb', accent: '#93c5fd', isNaked: false },
       tactical:  { label: 'Flight Suit', tearPsi: 60,   scorchC: 320, igniteC: 500, color: '#334155', accent: '#94a3b8', isNaked: false },
@@ -251,7 +256,7 @@
     const PRESETS = {
       rigid10: { mph: 10, autoStop: false, stopM: 0.005 },
       crash40: { mph: 40, autoStop: true },
-      challenger: { mph: 217, autoStop: true },
+      liquefy500: { mph: 500, autoStop: true },
       mach26: { mph: 2000, autoStop: true },
       mach3: { mph: 2300, autoStop: true },
       flash10: { mph: 7673, autoStop: true },
@@ -263,7 +268,7 @@
     window.aeroState = {
       mach: 0, dynamicPressurePsi: 0, dynamicPressureKpa: 0,
       stagnationTempF: 59, stagnationTempC: 15,
-      clothingIntegrity: 1.0, scorchFactor: 0.0, fireFactor: 0.0,
+      clothingIntegrity: 1.0, scorchFactor: 0.0, fireFactor: 0.0, liquefyFactor: 0.0,
       suitKey: 'everyday', altKey: 'sea'
     };
 
@@ -277,59 +282,41 @@
 
     const $ = (id) => document.getElementById(id);
 
-    // --- PROCEDURAL TEXTURES (Fabric weave, stitching, soft radial fire sprite) ---
+    // --- PROCEDURAL TEXTURES ---
     function createFabricTexture(baseHex, accentHex, style) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const g = c.getContext('2d');
-      g.fillStyle = baseHex;
-      g.fillRect(0, 0, 256, 256);
-
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d'); g.fillStyle = baseHex; g.fillRect(0, 0, 256, 256);
       if (style === 'speedster') {
-        // Sleek armored hex/diagonal weave
         g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 2;
         for (let i = -256; i < 512; i += 16) {
           g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 256, 256); g.stroke();
           g.beginPath(); g.moveTo(i + 256, 0); g.lineTo(i, 256); g.stroke();
         }
-        g.fillStyle = accentHex; g.globalAlpha = 0.85;
-        g.fillRect(118, 0, 20, 256); // center racing stripe
-        g.globalAlpha = 1;
+        g.fillStyle = accentHex; g.globalAlpha = 0.85; g.fillRect(118, 0, 20, 256); g.globalAlpha = 1;
       } else if (style === 'tactical') {
-        // Ripstop grid + seam lines
         g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
         for (let i = 0; i < 256; i += 8) {
           g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
           g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
         }
-        g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3;
-        g.strokeRect(12, 12, 232, 232);
+        g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3; g.strokeRect(12, 12, 232, 232);
       } else {
-        // Everyday cotton weave
         g.fillStyle = 'rgba(0,0,0,0.08)';
-        for (let y = 0; y < 256; y += 4) {
-          for (let x = (y % 8 === 0 ? 0 : 2); x < 256; x += 4) g.fillRect(x, y, 2, 2);
-        }
+        for (let y = 0; y < 256; y += 4) for (let x = (y % 8 === 0 ? 0 : 2); x < 256; x += 4) g.fillRect(x, y, 2, 2);
         g.strokeStyle = accentHex; g.globalAlpha = 0.25; g.setLineDash([4, 4]);
-        g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.stroke();
-        g.globalAlpha = 1; g.setLineDash([]);
+        g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.stroke(); g.globalAlpha = 1; g.setLineDash([]);
       }
       const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 2);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
       return tex;
     }
 
     function createSoftGlowSprite(inner, mid, outer) {
-      const c = document.createElement('canvas');
-      c.width = 64; c.height = 64;
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
       const g = c.getContext('2d');
       const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30);
-      gr.addColorStop(0, inner);
-      gr.addColorStop(0.45, mid);
-      gr.addColorStop(1, outer);
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 64, 64);
+      gr.addColorStop(0, inner); gr.addColorStop(0.45, mid); gr.addColorStop(1, outer);
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
       return new THREE.CanvasTexture(c);
     }
 
@@ -341,6 +328,7 @@
 
     const flameTex = createSoftGlowSprite('rgba(255,255,220,1)', 'rgba(255,115,20,0.85)', 'rgba(180,20,0,0)');
     const smokeTex = createSoftGlowSprite('rgba(70,70,80,0.65)', 'rgba(30,30,38,0.35)', 'rgba(10,10,15,0)');
+    const bloodTex = createSoftGlowSprite('rgba(220,38,38,0.95)', 'rgba(153,27,27,0.75)', 'rgba(69,10,10,0)');
 
     // --- THREE.JS SCENE ---
     const container = $('threeContainer');
@@ -361,104 +349,64 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(DEFAULT_TARGET);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.minDistance = 1.3;
-    controls.maxDistance = 8.5;
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.minDistance = 1.3; controls.maxDistance = 8.5;
     controls.update();
 
-    // 3-Point Studio Lighting
     scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.75));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-    keyLight.position.set(3.5, 5.5, 4);
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x64748b, 0.9);
-    fillLight.position.set(-4, 2, 2);
-    scene.add(fillLight);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.6);
-    rimLight.position.set(-2.5, 3.5, -4);
-    scene.add(rimLight);
-    const fireLight = new THREE.PointLight(0xff6b1a, 0, 5.5);
-    fireLight.position.set(0.2, 1.3, 0.9);
-    scene.add(fireLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1); keyLight.position.set(3.5, 5.5, 4); scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x64748b, 0.9); fillLight.position.set(-4, 2, 2); scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.6); rimLight.position.set(-2.5, 3.5, -4); scene.add(rimLight);
+    const fireLight = new THREE.PointLight(0xff6b1a, 0, 5.5); fireLight.position.set(0.2, 1.3, 0.9); scene.add(fireLight);
 
-    const grid = new THREE.GridHelper(16, 32, 0x1e293b, 0x0f172a);
-    scene.add(grid);
+    scene.add(new THREE.GridHelper(16, 32, 0x1e293b, 0x0f172a));
 
     // --- MATERIALS ---
     const baseSkinColor = new THREE.Color(0xcba387);
     const scorchColor = new THREE.Color(0x1f1916);
+    const bloodColor = new THREE.Color(0x8b1515);
+
     const skinMat = new THREE.MeshPhysicalMaterial({
       color: baseSkinColor.clone(), roughness: 0.42, metalness: 0.04, clearcoat: 0.15, clearcoatRoughness: 0.6,
-      transparent: true, opacity: 0.72, depthWrite: false,
-      emissive: 0x000000, emissiveIntensity: 0
+      transparent: true, opacity: 0.72, depthWrite: false, emissive: 0x000000, emissiveIntensity: 0
     });
     const suitMat = new THREE.MeshPhysicalMaterial({
       map: suitTextures.everyday, color: 0xffffff, roughness: 0.78, metalness: 0.08, sheen: 0.35,
-      transparent: true, opacity: 0.98,
-      emissive: 0x000000, emissiveIntensity: 0
+      transparent: true, opacity: 0.98, emissive: 0x000000, emissiveIntensity: 0
     });
     const boneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.38, metalness: 0.05 });
     const heartMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.6, roughness: 0.32 });
     const lungMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, transparent: true, opacity: 0.62, roughness: 0.55 });
 
-    // --- SCULPTED LATHE PROFILES ---
-    function lathe(pts, segs = 22) {
-      return new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), segs);
-    }
+    // --- SCULPTED GEOMETRIES ---
+    const lathe = (pts, segs = 22) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), segs);
+    const torsoGeo = lathe([[0.01,0],[0.13,0.03],[0.145,0.09],[0.132,0.19],[0.165,0.33],[0.198,0.46],[0.185,0.55],[0.095,0.60],[0.06,0.61]], 26);
+    const upperArmGeo = lathe([[0.036,-0.26],[0.044,-0.18],[0.052,-0.09],[0.058,-0.02],[0.048,0.03],[0.01,0.04]], 18);
+    const forearmGeo = lathe([[0.024,-0.25],[0.032,-0.16],[0.044,-0.06],[0.042,0],[0.01,0.02]], 16);
+    const thighGeo = lathe([[0.050,-0.39],[0.064,-0.26],[0.082,-0.12],[0.086,-0.02],[0.072,0.04],[0.01,0.05]], 20);
+    const calfGeo = lathe([[0.034,-0.39],[0.042,-0.28],[0.062,-0.15],[0.056,-0.05],[0.048,0.01],[0.01,0.02]], 18);
 
-    const torsoGeo = lathe([
-      [0.01, 0.0], [0.13, 0.03], [0.145, 0.09], [0.132, 0.19],
-      [0.165, 0.33], [0.198, 0.46], [0.185, 0.55], [0.095, 0.60], [0.06, 0.61]
-    ], 26);
-
-    const upperArmGeo = lathe([
-      [0.036, -0.26], [0.044, -0.18], [0.052, -0.09], [0.058, -0.02], [0.048, 0.03], [0.01, 0.04]
-    ], 18);
-
-    const forearmGeo = lathe([
-      [0.024, -0.25], [0.032, -0.16], [0.044, -0.06], [0.042, 0.0], [0.01, 0.02]
-    ], 16);
-
-    const thighGeo = lathe([
-      [0.050, -0.39], [0.064, -0.26], [0.082, -0.12], [0.086, -0.02], [0.072, 0.04], [0.01, 0.05]
-    ], 20);
-
-    const calfGeo = lathe([
-      [0.034, -0.39], [0.042, -0.28], [0.062, -0.15], [0.056, -0.05], [0.048, 0.01], [0.01, 0.02]
-    ], 18);
-
-    // --- BUILD RIG ---
     const rigRoot = new THREE.Group();
     scene.add(rigRoot);
 
-    const pelvis = new THREE.Group();
-    pelvis.position.set(0, 0.96, 0);
-    rigRoot.add(pelvis);
+    const pelvis = new THREE.Group(); pelvis.position.set(0, 0.96, 0); rigRoot.add(pelvis);
+    const spinePivot = new THREE.Group(); pelvis.add(spinePivot);
 
-    const spinePivot = new THREE.Group();
-    pelvis.add(spinePivot);
-
-    // Pelvis (smooth Ken-doll)
-    const pelvisGeo = lathe([[0.01, -0.09], [0.12, -0.06], [0.152, 0.0], [0.145, 0.07], [0.13, 0.09], [0.01, 0.09]], 22);
+    const pelvisGeo = lathe([[0.01,-0.09],[0.12,-0.06],[0.152,0],[0.145,0.07],[0.13,0.09],[0.01,0.09]], 22);
     const pelvisSkin = new THREE.Mesh(pelvisGeo, skinMat); pelvisSkin.scale.set(1.06, 1, 0.72); pelvis.add(pelvisSkin);
     const pelvisSuit = new THREE.Mesh(pelvisGeo, suitMat); pelvisSuit.scale.set(1.11, 1.04, 0.77); pelvis.add(pelvisSuit);
     const pelvisBone = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.12), boneMat); pelvis.add(pelvisBone);
 
-    // Torso
     const torsoSkin = new THREE.Mesh(torsoGeo, skinMat); torsoSkin.scale.set(1.04, 1, 0.70); torsoSkin.position.y = 0.02; spinePivot.add(torsoSkin);
     const torsoSuit = new THREE.Mesh(torsoGeo, suitMat); torsoSuit.scale.set(1.08, 1.01, 0.74); torsoSuit.position.y = 0.02; spinePivot.add(torsoSuit);
 
-    // Shoulders (deltoid caps)
     const shL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), skinMat); shL.position.set(-0.215, 0.50, 0);
     const shR = shL.clone(); shR.position.x = 0.215;
     const shSuitL = new THREE.Mesh(new THREE.SphereGeometry(0.074, 16, 16), suitMat); shSuitL.position.copy(shL.position);
     const shSuitR = shSuitL.clone(); shSuitR.position.copy(shR.position);
     spinePivot.add(shL, shR, shSuitL, shSuitR);
 
-    // Skeleton
-    const skeletonGroup = new THREE.Group();
-    spinePivot.add(skeletonGroup);
+    const skeletonGroup = new THREE.Group(); spinePivot.add(skeletonGroup);
     for (let i = 0; i < 7; i++) {
       const y = 0.22 + i * 0.048;
       const rib = new THREE.Mesh(new THREE.TorusGeometry(0.112 - Math.abs(i - 3) * 0.008, 0.0085, 6, 18), boneMat);
@@ -466,23 +414,16 @@
       skeletonGroup.add(rib);
     }
     const spineCol = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.026, 0.54, 10), boneMat);
-    spineCol.position.set(0, 0.28, -0.052);
-    skeletonGroup.add(spineCol);
+    spineCol.position.set(0, 0.28, -0.052); skeletonGroup.add(spineCol);
 
-    // Organs
-    const organsGroup = new THREE.Group();
-    spinePivot.add(organsGroup);
+    const organsGroup = new THREE.Group(); spinePivot.add(organsGroup);
     const heart = new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 14), heartMat);
     heart.scale.set(0.9, 1.15, 0.9); heart.position.set(0.032, 0.39, 0.028);
     const lungL = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.11, 8, 12), lungMat); lungL.position.set(-0.072, 0.40, 0.012);
     const lungR = lungL.clone(); lungR.position.x = 0.072;
     organsGroup.add(heart, lungL, lungR);
 
-    // Contoured Head (neck + cranium + jaw + nose bridge)
-    const headPivot = new THREE.Group();
-    headPivot.position.set(0, 0.61, 0);
-    spinePivot.add(headPivot);
-
+    const headPivot = new THREE.Group(); headPivot.position.set(0, 0.61, 0); spinePivot.add(headPivot);
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.064, 0.12, 16), skinMat); neck.position.set(0, 0.055, -0.005);
     const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 24), skinMat); cranium.scale.set(0.86, 1.06, 0.94); cranium.position.set(0, 0.20, 0);
     const jaw = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.042, 0.09, 16), skinMat); jaw.scale.set(0.95, 1, 1.08); jaw.position.set(0, 0.135, 0.025);
@@ -490,21 +431,17 @@
     const skull = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 16), boneMat); skull.scale.set(0.82, 1.0, 0.88); skull.position.set(0, 0.20, 0);
     headPivot.add(neck, cranium, jaw, nose, skull);
 
-    // Limbs with joints, hands, and feet
     function makeSculptedArm(x, y) {
       const hip = new THREE.Group(); hip.position.set(x, y, 0); spinePivot.add(hip);
       const uS = new THREE.Mesh(upperArmGeo, skinMat); hip.add(uS);
       const uT = new THREE.Mesh(upperArmGeo, suitMat); uT.scale.set(1.10, 1.0, 1.10); hip.add(uT);
       const uB = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.25, 8), boneMat); uB.position.y = -0.12; hip.add(uB);
-
       const elbow = new THREE.Group(); elbow.position.y = -0.26; hip.add(elbow);
       const eCap = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), skinMat); elbow.add(eCap);
       const lS = new THREE.Mesh(forearmGeo, skinMat); elbow.add(lS);
       const lT = new THREE.Mesh(forearmGeo, suitMat); lT.scale.set(1.10, 0.92, 1.10); elbow.add(lT);
       const lB = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.008, 0.23, 8), boneMat); lB.position.y = -0.12; elbow.add(lB);
-
-      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.095, 0.072), skinMat);
-      hand.position.set(0, -0.295, 0.006); elbow.add(hand);
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.095, 0.072), skinMat); hand.position.set(0, -0.295, 0.006); elbow.add(hand);
       return { hip, knee: elbow, skins: [uS, eCap, lS, hand], suits: [uT, lT], bones: [uB, lB] };
     }
 
@@ -513,17 +450,13 @@
       const uS = new THREE.Mesh(thighGeo, skinMat); hip.add(uS);
       const uT = new THREE.Mesh(thighGeo, suitMat); uT.scale.set(1.07, 1.0, 1.07); hip.add(uT);
       const uB = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.015, 0.36, 8), boneMat); uB.position.y = -0.18; hip.add(uB);
-
       const knee = new THREE.Group(); knee.position.y = -0.39; hip.add(knee);
       const kCap = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 14), skinMat); knee.add(kCap);
       const lS = new THREE.Mesh(calfGeo, skinMat); knee.add(lS);
       const lT = new THREE.Mesh(calfGeo, suitMat); lT.scale.set(1.07, 0.98, 1.07); knee.add(lT);
       const lB = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.36, 8), boneMat); lB.position.y = -0.19; knee.add(lB);
-
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.21), skinMat);
-      foot.position.set(0, -0.41, 0.055); knee.add(foot);
-      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.068, 0.22), suitMat);
-      boot.position.copy(foot.position); knee.add(boot);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.21), skinMat); foot.position.set(0, -0.41, 0.055); knee.add(foot);
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.068, 0.22), suitMat); boot.position.copy(foot.position); knee.add(boot);
       return { hip, knee, skins: [uS, kCap, lS, foot], suits: [uT, lT, boot], bones: [uB, lB] };
     }
 
@@ -536,46 +469,57 @@
     const allSuitMeshes = [pelvisSuit, torsoSuit, shSuitL, shSuitR, ...armL.suits, ...armR.suits, ...legL.suits, ...legR.suits];
     const allBoneMeshes = [pelvisBone, skull, ...armL.bones, ...armR.bones, ...legL.bones, ...legR.bones];
 
-    // --- MACH CONE ---
-    const coneMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    // --- LIQUEFACTION PUDDLE & FLUID SPRAY ---
+    const puddleMat = new THREE.MeshPhysicalMaterial({
+      color: 0x7f1d1d, roughness: 0.14, metalness: 0.1, clearcoat: 1.0, clearcoatRoughness: 0.08,
+      transparent: true, opacity: 0.0, depthWrite: false
     });
+    const puddle = new THREE.Mesh(new THREE.CircleGeometry(1.1, 36), puddleMat);
+    puddle.rotation.x = -Math.PI / 2;
+    puddle.position.set(0, 0.008, 0);
+    scene.add(puddle);
+
+    const L_COUNT = 220;
+    const lGeo = new THREE.BufferGeometry();
+    const lPos = new Float32Array(L_COUNT * 3);
+    const lAng = new Float32Array(L_COUNT);
+    const lRad = new Float32Array(L_COUNT);
+    for (let i = 0; i < L_COUNT; i++) {
+      lAng[i] = Math.random() * Math.PI * 2;
+      lRad[i] = 0.15 + Math.random() * 1.4;
+      lPos[i * 3] = 0; lPos[i * 3 + 1] = 1.0; lPos[i * 3 + 2] = 0;
+    }
+    lGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+    const liqMat = new THREE.PointsMaterial({ map: bloodTex, size: 0.24, transparent: true, opacity: 0.0, depthWrite: false });
+    const liqPoints = new THREE.Points(lGeo, liqMat);
+    scene.add(liqPoints);
+
+    // --- MACH CONE ---
+    const coneMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
     const machCone = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.5, 36, 1, true), coneMat);
     scene.add(machCone);
 
-    // --- FIRE, SMOKE & SHRED PARTICLES ---
+    // --- FIRE & SMOKE ---
     const F_COUNT = 180;
     const fGeo = new THREE.BufferGeometry();
     const fPos = new Float32Array(F_COUNT * 3);
     const fLife = new Float32Array(F_COUNT);
     for (let i = 0; i < F_COUNT; i++) {
-      fPos[i * 3] = (Math.random() - 0.5) * 0.55;
-      fPos[i * 3 + 1] = 0.6 + Math.random() * 1.1;
-      fPos[i * 3 + 2] = (Math.random() - 0.5) * 0.45;
-      fLife[i] = Math.random();
+      fPos[i * 3] = (Math.random() - 0.5) * 0.55; fPos[i * 3 + 1] = 0.6 + Math.random() * 1.1; fPos[i * 3 + 2] = (Math.random() - 0.5) * 0.45; fLife[i] = Math.random();
     }
     fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
-    const fireMat = new THREE.PointsMaterial({
-      map: flameTex, size: 0.42, transparent: true, opacity: 0.0,
-      depthWrite: false, blending: THREE.AdditiveBlending
-    });
-    const firePoints = new THREE.Points(fGeo, fireMat);
-    scene.add(firePoints);
+    const fireMat = new THREE.PointsMaterial({ map: flameTex, size: 0.42, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending });
+    scene.add(new THREE.Points(fGeo, fireMat));
 
     const S_COUNT = 110;
     const sGeo = new THREE.BufferGeometry();
     const sPos = new Float32Array(S_COUNT * 3);
     for (let i = 0; i < S_COUNT; i++) {
-      sPos[i * 3] = (Math.random() - 0.5) * 0.7;
-      sPos[i * 3 + 1] = 0.7 + Math.random() * 1.3;
-      sPos[i * 3 + 2] = (Math.random() - 0.5) * 1.2;
+      sPos[i * 3] = (Math.random() - 0.5) * 0.7; sPos[i * 3 + 1] = 0.7 + Math.random() * 1.3; sPos[i * 3 + 2] = (Math.random() - 0.5) * 1.2;
     }
     sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-    const smokeMat = new THREE.PointsMaterial({
-      map: smokeTex, size: 0.65, transparent: true, opacity: 0.0, depthWrite: false
-    });
-    const smokePoints = new THREE.Points(sGeo, smokeMat);
-    scene.add(smokePoints);
+    const smokeMat = new THREE.PointsMaterial({ map: smokeTex, size: 0.65, transparent: true, opacity: 0.0, depthWrite: false });
+    scene.add(new THREE.Points(sGeo, smokeMat));
 
     // --- PHYSICS HELPERS ---
     function sliderToMph(pos) { return V_MIN_MPH * Math.pow(V_MAX_MPH / V_MIN_MPH, Math.max(0, Math.min(1, pos / 1000))); }
@@ -628,6 +572,11 @@
       const effectiveG = (ekJ / dM) / (mKg * G_ACCEL);
       const durationSec = (2 * dM) / vMps;
 
+      // Liquefaction threshold: ramps from 0 at 300 mph / 1,500 G to 1.0 at 1,500 mph / 15,000 G
+      const liqBySpeed = Math.max(0, Math.min(1, (state.velocityMph - 300) / 1200));
+      const liqByG = Math.max(0, Math.min(1, (effectiveG - 1500) / 13500));
+      const liquefyFactor = Math.max(liqBySpeed, liqByG);
+
       // Aero & Thermal
       const qPa = env.rho > 0 ? 0.5 * env.rho * vMps * vMps : 0;
       const qKpa = qPa / 1000;
@@ -640,7 +589,7 @@
       const scorchFactor = env.rho === 0 ? 0 : Math.max(0, Math.min(1, (T0C - suit.scorchC) / Math.max(50, suit.igniteC - suit.scorchC)));
       const fireFactor = env.rho === 0 ? 0 : Math.max(0, Math.min(1, (T0C - suit.igniteC) / 300));
 
-      window.aeroState = { mach, dynamicPressurePsi: qPsi, dynamicPressureKpa: qKpa, stagnationTempF: T0F, stagnationTempC: T0C, clothingIntegrity, scorchFactor, fireFactor, suitKey: state.suitKey, altKey: state.altKey };
+      window.aeroState = { mach, dynamicPressurePsi: qPsi, dynamicPressureKpa: qKpa, stagnationTempF: T0F, stagnationTempC: T0C, clothingIntegrity, scorchFactor, fireFactor, liquefyFactor, suitKey: state.suitKey, altKey: state.altKey };
 
       const isAccel = state.mode === 'accel';
       $('headerModePill').textContent = isAccel ? 'FLASH LAUNCH' : 'IMPACT';
@@ -672,8 +621,8 @@
       $('scrubberReadout').textContent = formatTime(state.progress * durationSec);
       $('scrubberMaxLabel').textContent = formatTime(durationSec);
 
-      const fireBadge = $('fireStatusBadge');
-      fireBadge.classList.toggle('hidden', fireFactor <= 0.05);
+      $('fireStatusBadge').classList.toggle('hidden', fireFactor <= 0.05);
+      $('liquefyStatusBadge').classList.toggle('hidden', liquefyFactor <= 0.05);
 
       const stBox = $('aero-status-box');
       if (env.rho === 0) {
@@ -693,7 +642,10 @@
         stBox.className = 'bg-slate-950/80 border border-emerald-500/40 rounded p-2 text-[10px] font-mono text-emerald-300';
       }
 
-      $('hudRegimeTitle').textContent = (isAccel ? 'FLASH LAUNCH: ' : 'IMPACT: ') + (beta >= 0.01 ? 'RELATIVISTIC PLASMA' : state.velocityMph >= 10000 ? 'VAPORIZATION' : state.velocityMph >= 1000 ? 'SUPERSONIC SHOCK' : state.velocityMph >= 300 ? 'LIQUEFACTION' : 'STRUCTURAL COLLAPSE');
+      $('hudRegimeTitle').textContent = (isAccel ? 'FLASH LAUNCH: ' : 'IMPACT: ') + (beta >= 0.01 ? 'RELATIVISTIC PLASMA' : state.velocityMph >= 10000 ? 'VAPORIZATION' : liquefyFactor >= 0.25 ? 'TISSUE LIQUEFACTION' : state.velocityMph >= 1000 ? 'SUPERSONIC SHOCK' : 'STRUCTURAL COLLAPSE');
+      $('telLimitNote').textContent = liquefyFactor > 0.1
+        ? `Extreme G-load (${formatSci(effectiveG, 'G')}) overcomes bone and tissue cohesion — press PLAY to watch the model slump and liquefy.`
+        : 'Rigid-body model valid at low speeds; raise velocity or shorten distance to trigger structural collapse or liquefaction.';
     }
 
     // --- ANIMATION LOOP ---
@@ -719,6 +671,12 @@
       const impulse = Math.sin(state.progress * Math.PI);
       const activeHeat = Math.max(0.35, impulse);
 
+      // Liquefaction progression along timeline (stays liquefied once past peak)
+      const liqProg = aero.liquefyFactor * Math.min(1, state.progress * 1.45);
+      const squashY = Math.max(0.10, 1.0 - liqProg * 0.88);
+      const spreadXZ = 1.0 + liqProg * 1.15;
+      rigRoot.scale.set(spreadXZ, squashY, spreadXZ);
+
       // Layers
       allSkinMeshes.forEach(m => m.visible = state.layers.muscle);
       skeletonGroup.visible = state.layers.skeleton;
@@ -727,16 +685,11 @@
 
       // Suit Texture, Shredding & Scorch
       if (!suit.isNaked) {
-        if (suitMat.map !== suitTextures[state.suitKey]) {
-          suitMat.map = suitTextures[state.suitKey];
-          suitMat.needsUpdate = true;
-        }
+        if (suitMat.map !== suitTextures[state.suitKey]) { suitMat.map = suitTextures[state.suitKey]; suitMat.needsUpdate = true; }
         const shredProg = isAccel ? Math.min(1, state.progress * 2.0) : impulse;
-        const liveIntegrity = Math.max(0, 1 - (1 - aero.clothingIntegrity) * shredProg);
+        const liveIntegrity = Math.max(0, 1 - (1 - aero.clothingIntegrity) * shredProg) * (1 - liqProg * 0.85);
         suitMat.opacity = Math.max(0, liveIntegrity * 0.98);
         allSuitMeshes.forEach(m => m.visible = liveIntegrity > 0.04);
-
-        // Darken texture to charcoal as scorchFactor climbs
         const s = aero.scorchFactor * activeHeat;
         suitMat.color.copy(white).lerp(charBlack, s * 0.85);
         suitMat.emissive.setRGB(aero.fireFactor * activeHeat * 1.1, aero.fireFactor * activeHeat * 0.32, 0);
@@ -745,11 +698,30 @@
         allSuitMeshes.forEach(m => m.visible = false);
       }
 
-      // Skin thermal glow/char
+      // Skin thermal glow / char + crimson liquefaction tint
       const skinBurn = aero.scorchFactor * activeHeat;
-      skinMat.color.copy(baseSkinColor).lerp(scorchColor, skinBurn * 0.65);
+      skinMat.color.copy(baseSkinColor).lerp(scorchColor, skinBurn * 0.65).lerp(bloodColor, liqProg * 0.92);
+      skinMat.opacity = Math.max(0.18, 0.72 * (1 - liqProg * 0.6));
       skinMat.emissive.setRGB(aero.fireFactor * activeHeat * 1.0, aero.fireFactor * activeHeat * 0.25, aero.fireFactor * activeHeat * 0.03);
       skinMat.emissiveIntensity = aero.fireFactor * activeHeat * 1.8;
+
+      // Puddle & fluid spray expansion
+      puddleMat.opacity = liqProg > 0.02 ? Math.min(0.92, liqProg * 1.2) : 0;
+      const pScale = 0.25 + liqProg * 1.45;
+      puddle.scale.set(pScale, pScale, 1);
+
+      liqMat.opacity = liqProg > 0.02 ? Math.min(0.9, liqProg * 1.1) : 0;
+      if (liqMat.opacity > 0.01) {
+        const la = lGeo.attributes.position.array;
+        for (let i = 0; i < L_COUNT; i++) {
+          const r = lRad[i] * liqProg * (isAccel ? 1.15 : 1.0);
+          const h = Math.max(0.03, (1.15 - liqProg * 1.05) + Math.sin(lAng[i] * 5 + now * 0.005) * 0.08 * (1 - liqProg * 0.7));
+          la[i * 3] = Math.cos(lAng[i]) * r;
+          la[i * 3 + 1] = h;
+          la[i * 3 + 2] = Math.sin(lAng[i]) * r - (isAccel ? liqProg * 0.8 : 0);
+        }
+        lGeo.attributes.position.needsUpdate = true;
+      }
 
       // Fire & Smoke Plumes
       const fAmp = aero.fireFactor * (0.45 + 0.55 * impulse);
@@ -794,8 +766,7 @@
       // Pose Swap
       if (isAccel) {
         const stride = state.playing ? Math.sin(now * 0.009) * 0.28 : 0;
-        pelvis.position.y = 0.93;
-        pelvis.rotation.x = 0.24;
+        pelvis.position.y = 0.93; pelvis.rotation.x = 0.24;
         spinePivot.rotation.x = 0.44 + impulse * 0.10;
         headPivot.rotation.x = -0.40 - impulse * 0.14;
         legL.hip.rotation.x = -0.98 + stride; legL.knee.rotation.x = 1.08;
@@ -803,8 +774,7 @@
         armL.hip.rotation.x = 0.78 - stride;  armL.knee.rotation.x = -1.20;
         armR.hip.rotation.x = -0.92 + stride; armR.knee.rotation.x = -1.30;
       } else {
-        pelvis.position.y = 0.96 - impulse * 0.12;
-        pelvis.rotation.x = 0;
+        pelvis.position.y = 0.96 - impulse * 0.12; pelvis.rotation.x = 0;
         spinePivot.rotation.x = impulse * 0.18;
         headPivot.rotation.x = impulse * 0.32;
         legL.hip.rotation.x = -0.06 - impulse * 0.14; legL.knee.rotation.x = 0.12 + impulse * 0.26;
@@ -838,8 +808,21 @@
       $('modeDecelBtn').className = 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400';
       updateTelemetry();
     });
-    $('speedLogSlider').addEventListener('input', (e) => { state.velocityMph = sliderToMph(e.target.value); $('velocityInput').value = state.velocityMph >= 100 ? Math.round(state.velocityMph) : state.velocityMph.toFixed(1); updateTelemetry(); });
-    $('velocityInput').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) { state.velocityMph = Math.min(V_MAX_MPH, Math.max(1, v)); $('speedLogSlider').value = mphToSlider(state.velocityMph); updateTelemetry(); } });
+    $('speedLogSlider').addEventListener('input', (e) => {
+      state.velocityMph = sliderToMph(e.target.value);
+      $('velocityInput').value = state.velocityMph >= 100 ? Math.round(state.velocityMph) : state.velocityMph.toFixed(1);
+      $('speedPresetSelect').value = '';
+      updateTelemetry();
+    });
+    $('velocityInput').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      if (isFinite(v) && v > 0) {
+        state.velocityMph = Math.min(V_MAX_MPH, Math.max(1, v));
+        $('speedLogSlider').value = mphToSlider(state.velocityMph);
+        $('speedPresetSelect').value = '';
+        updateTelemetry();
+      }
+    });
     $('speedPresetSelect').addEventListener('change', (e) => {
       const p = PRESETS[e.target.value]; if (!p) return;
       state.velocityMph = p.mph; state.autoStopDist = p.autoStop !== false; $('autoStopDistToggle').checked = state.autoStopDist;
