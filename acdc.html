@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AcDc 3D — ImpactBiomech Studio</title>
+  <title>AcDc 3D — Sculpted Biomech & Aero Rig</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,11 +11,7 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }
     };
   </script>
   <style>
@@ -46,10 +42,10 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-semibold tracking-tight flex items-center gap-2">
-            AcDc <span class="text-violet-300 font-mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/30">3D</span>
+            AcDc <span class="text-violet-300 font-mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/30">3D PRO</span>
             <span id="headerModePill" class="text-cyan-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30">IMPACT</span>
           </h1>
-          <p class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Accelerate / Decelerate · 3D Biomech &amp; Aero Rig</p>
+          <p class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Accelerate / Decelerate · Sculpted Biomech &amp; Thermal Rig</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 text-[11px] font-mono flex-wrap">
@@ -61,10 +57,9 @@
 
   <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-    <!-- 3D VIEWPORT (First on mobile for instant visual feedback) -->
+    <!-- 3D VIEWPORT -->
     <section class="lg:col-span-7 xl:col-span-8 lg:order-2 flex flex-col gap-3">
       <div class="relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col shadow-2xl">
-        <!-- Top HUD -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-950/90 border-b border-slate-800 text-[11px] font-mono z-10">
           <span id="hudRegimeTitle" class="text-amber-400 font-semibold uppercase">IMPACT: STRUCTURAL COLLAPSE</span>
           <div class="flex items-center gap-2">
@@ -73,25 +68,25 @@
           </div>
         </div>
 
-        <!-- Three.js Canvas -->
-        <div id="threeContainer" class="relative w-full h-[380px] sm:h-[460px] lg:h-[580px] bg-[radial-gradient(circle_at_50%_40%,#0f172a_0%,#020617_75%)]">
+        <div id="threeContainer" class="relative w-full h-[390px] sm:h-[480px] lg:h-[600px] bg-[radial-gradient(circle_at_50%_38%,#111c33_0%,#020617_78%)]">
           <div class="pointer-events-none absolute top-2 left-2 text-[10px] font-mono text-slate-400 bg-slate-950/70 px-2 py-1 rounded border border-slate-800/80">
             Drag to orbit · Pinch/scroll to zoom
           </div>
-          <div id="threeError" class="hidden absolute bottom-2 left-2 right-2 bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-mono p-2 rounded"></div>
+          <div id="fireStatusBadge" class="hidden pointer-events-none absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-1 rounded border bg-orange-950/80 border-orange-500/70 text-orange-300 animate-pulse">
+            THERMAL IGNITION
+          </div>
         </div>
 
-        <!-- Status Strip -->
         <div class="bg-slate-950/90 border-t border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
           <div class="flex flex-wrap gap-x-3 gap-y-1">
             <span class="text-slate-400">PULSE: <strong id="badgePulse" class="text-cyan-300">8.7 ms</strong></span>
             <span class="text-slate-400">LOAD: <strong id="badgeG" class="text-rose-300">1,140 G</strong></span>
             <span class="text-slate-400">SUIT: <strong id="badgeSuit" class="text-emerald-300">100%</strong></span>
+            <span class="text-slate-400">TEMP: <strong id="badgeTemp" class="text-orange-300">15 °C</strong></span>
           </div>
           <span id="badgePainCompare" class="text-amber-300">~11.5× faster than pain (100 ms)</span>
         </div>
 
-        <!-- Playback Controls -->
         <div class="bg-slate-950/95 border-t border-slate-800 px-3 py-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -117,8 +112,6 @@
 
     <!-- CONTROLS SIDEBAR -->
     <aside class="lg:col-span-5 xl:col-span-4 lg:order-1 flex flex-col gap-3">
-
-      <!-- Mode Toggle -->
       <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3">
         <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">Simulation Mode</div>
         <div class="grid grid-cols-2 gap-2">
@@ -131,7 +124,6 @@
         </div>
       </section>
 
-      <!-- Velocity -->
       <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 flex flex-col gap-2.5">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">1. Velocity</h2>
@@ -151,16 +143,15 @@
           <option value="rigid10">10 mph — Rigid Bump (5 mm)</option>
           <option value="crash40">40 mph — Severe Car Crash</option>
           <option value="challenger" selected>217 mph — Challenger Impact</option>
-          <option value="mach26">2,000 mph — Mach 2.6 Rifle / Jet</option>
-          <option value="mach3">2,300 mph — Flash Mach 3 Shred Test</option>
-          <option value="flash10">7,673 mph — Flash Mach 10</option>
+          <option value="mach26">2,000 mph — Mach 2.6 (~205 °C Scorch)</option>
+          <option value="mach3">2,300 mph — Mach 3 (~385 °C Fire/Shred)</option>
+          <option value="flash10">7,673 mph — Flash Mach 10 (Plasma)</option>
           <option value="mach25">19,182 mph — Mach 25 Orbital</option>
           <option value="rel01">0.10 c — Speedster (67.1M mph)</option>
           <option value="rel099">0.99 c — Relativistic (γ ≈ 7.1)</option>
         </select>
       </section>
 
-      <!-- Subject & Distance -->
       <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-mono uppercase tracking-wider text-slate-400">2. Weight &amp; Distance</span>
@@ -185,7 +176,6 @@
         </div>
       </section>
 
-      <!-- Environment & Suit Drawer -->
       <details open class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 text-slate-100">
         <summary class="cursor-pointer select-none flex items-center justify-between font-mono text-xs tracking-wider text-cyan-400 uppercase font-semibold">
           <span>Environment &amp; Suit</span>
@@ -216,11 +206,10 @@
               <div id="aero-temp-c" class="text-[10px] font-mono text-slate-400">15 °C</div>
             </div>
           </div>
-          <div id="aero-status-box" class="bg-slate-950/80 border border-emerald-500/40 rounded p-2 text-[10px] font-mono text-emerald-300">Intact — Minimal aerodynamic load.</div>
+          <div id="aero-status-box" class="bg-slate-950/80 border border-emerald-500/40 rounded p-2 text-[10px] font-mono text-emerald-300 leading-relaxed">Intact — Minimal aerodynamic load.</div>
         </div>
       </details>
 
-      <!-- Telemetry & Layers -->
       <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 flex flex-col gap-2.5">
         <div class="grid grid-cols-2 gap-2">
           <div class="rounded bg-slate-950/80 border border-slate-800 p-2"><div class="text-[9px] font-mono text-slate-500 uppercase">Peak G-Force</div><div id="telGForce" class="text-sm font-mono font-semibold text-cyan-300">1,264 G</div></div>
@@ -251,11 +240,12 @@
       vacuum: { label: 'Vacuum',    rho: 0,      tempK: 2.7,    speedOfSound: 0 }
     };
 
+    // Real-world approximate scorch & ignition temps (°C)
     const SUIT_PRESETS = {
-      everyday:  { label: 'Everyday',    tearPsi: 12,   burnF: 350,  color: 0x3b82f6, isNaked: false },
-      tactical:  { label: 'Flight Suit', tearPsi: 60,   burnF: 850,  color: 0x475569, isNaked: false },
-      speedster: { label: 'Speedster',   tearPsi: 2500, burnF: 4500, color: 0xdc2626, isNaked: false },
-      bare:      { label: 'Bare Model',  tearPsi: 0,    burnF: 130,  color: 0xd6b49e, isNaked: true }
+      everyday:  { label: 'Everyday',    tearPsi: 12,   scorchC: 200, igniteC: 350, color: '#2563eb', accent: '#93c5fd', isNaked: false },
+      tactical:  { label: 'Flight Suit', tearPsi: 60,   scorchC: 320, igniteC: 500, color: '#334155', accent: '#94a3b8', isNaked: false },
+      speedster: { label: 'Speedster',   tearPsi: 2500, scorchC: 1100, igniteC: 2200, color: '#b91c1c', accent: '#f59e0b', isNaked: false },
+      bare:      { label: 'Bare Model',  tearPsi: 0,    scorchC: 70,  igniteC: 450, color: '#d6b49e', accent: '#b48a72', isNaked: true }
     };
 
     const PRESETS = {
@@ -273,7 +263,7 @@
     window.aeroState = {
       mach: 0, dynamicPressurePsi: 0, dynamicPressureKpa: 0,
       stagnationTempF: 59, stagnationTempC: 15,
-      clothingIntegrity: 1.0, thermalDamage: 0.0,
+      clothingIntegrity: 1.0, scorchFactor: 0.0, fireFactor: 0.0,
       suitKey: 'everyday', altKey: 'sea'
     };
 
@@ -287,211 +277,305 @@
 
     const $ = (id) => document.getElementById(id);
 
+    // --- PROCEDURAL TEXTURES (Fabric weave, stitching, soft radial fire sprite) ---
+    function createFabricTexture(baseHex, accentHex, style) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = baseHex;
+      g.fillRect(0, 0, 256, 256);
+
+      if (style === 'speedster') {
+        // Sleek armored hex/diagonal weave
+        g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 2;
+        for (let i = -256; i < 512; i += 16) {
+          g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 256, 256); g.stroke();
+          g.beginPath(); g.moveTo(i + 256, 0); g.lineTo(i, 256); g.stroke();
+        }
+        g.fillStyle = accentHex; g.globalAlpha = 0.85;
+        g.fillRect(118, 0, 20, 256); // center racing stripe
+        g.globalAlpha = 1;
+      } else if (style === 'tactical') {
+        // Ripstop grid + seam lines
+        g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
+        for (let i = 0; i < 256; i += 8) {
+          g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+          g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+        }
+        g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3;
+        g.strokeRect(12, 12, 232, 232);
+      } else {
+        // Everyday cotton weave
+        g.fillStyle = 'rgba(0,0,0,0.08)';
+        for (let y = 0; y < 256; y += 4) {
+          for (let x = (y % 8 === 0 ? 0 : 2); x < 256; x += 4) g.fillRect(x, y, 2, 2);
+        }
+        g.strokeStyle = accentHex; g.globalAlpha = 0.25; g.setLineDash([4, 4]);
+        g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.stroke();
+        g.globalAlpha = 1; g.setLineDash([]);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    function createSoftGlowSprite(inner, mid, outer) {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const g = c.getContext('2d');
+      const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gr.addColorStop(0, inner);
+      gr.addColorStop(0.45, mid);
+      gr.addColorStop(1, outer);
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const suitTextures = {
+      everyday: createFabricTexture(SUIT_PRESETS.everyday.color, SUIT_PRESETS.everyday.accent, 'everyday'),
+      tactical: createFabricTexture(SUIT_PRESETS.tactical.color, SUIT_PRESETS.tactical.accent, 'tactical'),
+      speedster: createFabricTexture(SUIT_PRESETS.speedster.color, SUIT_PRESETS.speedster.accent, 'speedster')
+    };
+
+    const flameTex = createSoftGlowSprite('rgba(255,255,220,1)', 'rgba(255,115,20,0.85)', 'rgba(180,20,0,0)');
+    const smokeTex = createSoftGlowSprite('rgba(70,70,80,0.65)', 'rgba(30,30,38,0.35)', 'rgba(10,10,15,0)');
+
     // --- THREE.JS SCENE ---
     const container = $('threeContainer');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x020617, 0.06);
+    scene.fog = new THREE.FogExp2(0x020617, 0.055);
 
-    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 60);
-    const DEFAULT_CAM_POS = new THREE.Vector3(2.8, 1.55, 3.6); // 3/4 heroic view
-    const DEFAULT_TARGET = new THREE.Vector3(0, 0.95, 0);
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 60);
+    const DEFAULT_CAM_POS = new THREE.Vector3(2.45, 1.48, 3.25);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 0.96, 0);
     camera.position.copy(DEFAULT_CAM_POS);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(DEFAULT_TARGET);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 1.6;
-    controls.maxDistance = 9;
+    controls.minDistance = 1.3;
+    controls.maxDistance = 8.5;
     controls.update();
 
-    // Lighting
-    scene.add(new THREE.AmbientLight(0x94a3b8, 0.65));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    keyLight.position.set(4, 6, 4);
+    // 3-Point Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.75));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+    keyLight.position.set(3.5, 5.5, 4);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x22d3ee, 1.2);
-    rimLight.position.set(-4, 3, -3);
+    const fillLight = new THREE.DirectionalLight(0x64748b, 0.9);
+    fillLight.position.set(-4, 2, 2);
+    scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.6);
+    rimLight.position.set(-2.5, 3.5, -4);
     scene.add(rimLight);
-    const thermalLight = new THREE.PointLight(0xf97316, 0, 6);
-    thermalLight.position.set(0, 1.3, 1.3);
-    scene.add(thermalLight);
+    const fireLight = new THREE.PointLight(0xff6b1a, 0, 5.5);
+    fireLight.position.set(0.2, 1.3, 0.9);
+    scene.add(fireLight);
 
-    // Floor Grid
-    const grid = new THREE.GridHelper(14, 28, 0x1e293b, 0x0f172a);
+    const grid = new THREE.GridHelper(16, 32, 0x1e293b, 0x0f172a);
     scene.add(grid);
 
     // --- MATERIALS ---
+    const baseSkinColor = new THREE.Color(0xcba387);
+    const scorchColor = new THREE.Color(0x1f1916);
     const skinMat = new THREE.MeshPhysicalMaterial({
-      color: 0xc9a992, roughness: 0.48, metalness: 0.05,
-      transparent: true, opacity: 0.55, depthWrite: false,
+      color: baseSkinColor.clone(), roughness: 0.42, metalness: 0.04, clearcoat: 0.15, clearcoatRoughness: 0.6,
+      transparent: true, opacity: 0.72, depthWrite: false,
       emissive: 0x000000, emissiveIntensity: 0
     });
     const suitMat = new THREE.MeshPhysicalMaterial({
-      color: 0x3b82f6, roughness: 0.72, metalness: 0.1,
-      transparent: true, opacity: 0.92,
+      map: suitTextures.everyday, color: 0xffffff, roughness: 0.78, metalness: 0.08, sheen: 0.35,
+      transparent: true, opacity: 0.98,
       emissive: 0x000000, emissiveIntensity: 0
     });
-    const boneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.1 });
-    const heartMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.5, roughness: 0.35 });
-    const lungMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, transparent: true, opacity: 0.65, roughness: 0.6 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.38, metalness: 0.05 });
+    const heartMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.6, roughness: 0.32 });
+    const lungMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, transparent: true, opacity: 0.62, roughness: 0.55 });
 
-    // --- ARTICULATED MANNEQUIN RIG ---
+    // --- SCULPTED LATHE PROFILES ---
+    function lathe(pts, segs = 22) {
+      return new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), segs);
+    }
+
+    const torsoGeo = lathe([
+      [0.01, 0.0], [0.13, 0.03], [0.145, 0.09], [0.132, 0.19],
+      [0.165, 0.33], [0.198, 0.46], [0.185, 0.55], [0.095, 0.60], [0.06, 0.61]
+    ], 26);
+
+    const upperArmGeo = lathe([
+      [0.036, -0.26], [0.044, -0.18], [0.052, -0.09], [0.058, -0.02], [0.048, 0.03], [0.01, 0.04]
+    ], 18);
+
+    const forearmGeo = lathe([
+      [0.024, -0.25], [0.032, -0.16], [0.044, -0.06], [0.042, 0.0], [0.01, 0.02]
+    ], 16);
+
+    const thighGeo = lathe([
+      [0.050, -0.39], [0.064, -0.26], [0.082, -0.12], [0.086, -0.02], [0.072, 0.04], [0.01, 0.05]
+    ], 20);
+
+    const calfGeo = lathe([
+      [0.034, -0.39], [0.042, -0.28], [0.062, -0.15], [0.056, -0.05], [0.048, 0.01], [0.01, 0.02]
+    ], 18);
+
+    // --- BUILD RIG ---
     const rigRoot = new THREE.Group();
     scene.add(rigRoot);
 
     const pelvis = new THREE.Group();
-    pelvis.position.set(0, 0.98, 0);
+    pelvis.position.set(0, 0.96, 0);
     rigRoot.add(pelvis);
 
     const spinePivot = new THREE.Group();
     pelvis.add(spinePivot);
 
-    // Ken-doll Pelvis
-    const pelvisSkin = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.10, 8, 16), skinMat);
-    pelvisSkin.rotation.z = Math.PI / 2;
-    pelvis.add(pelvisSkin);
-    const pelvisSuit = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.11, 8, 16), suitMat);
-    pelvisSuit.rotation.z = Math.PI / 2;
-    pelvis.add(pelvisSuit);
-    const pelvisBone = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.13), boneMat);
-    pelvis.add(pelvisBone);
+    // Pelvis (smooth Ken-doll)
+    const pelvisGeo = lathe([[0.01, -0.09], [0.12, -0.06], [0.152, 0.0], [0.145, 0.07], [0.13, 0.09], [0.01, 0.09]], 22);
+    const pelvisSkin = new THREE.Mesh(pelvisGeo, skinMat); pelvisSkin.scale.set(1.06, 1, 0.72); pelvis.add(pelvisSkin);
+    const pelvisSuit = new THREE.Mesh(pelvisGeo, suitMat); pelvisSuit.scale.set(1.11, 1.04, 0.77); pelvis.add(pelvisSuit);
+    const pelvisBone = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.12), boneMat); pelvis.add(pelvisBone);
 
     // Torso
-    const torsoSkin = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.34, 10, 20), skinMat);
-    torsoSkin.scale.set(1.08, 1, 0.72);
-    torsoSkin.position.set(0, 0.33, 0);
-    spinePivot.add(torsoSkin);
+    const torsoSkin = new THREE.Mesh(torsoGeo, skinMat); torsoSkin.scale.set(1.04, 1, 0.70); torsoSkin.position.y = 0.02; spinePivot.add(torsoSkin);
+    const torsoSuit = new THREE.Mesh(torsoGeo, suitMat); torsoSuit.scale.set(1.08, 1.01, 0.74); torsoSuit.position.y = 0.02; spinePivot.add(torsoSuit);
 
-    const torsoSuit = new THREE.Mesh(new THREE.CapsuleGeometry(0.186, 0.35, 10, 20), suitMat);
-    torsoSuit.scale.set(1.09, 1, 0.74);
-    torsoSuit.position.set(0, 0.33, 0);
-    spinePivot.add(torsoSuit);
+    // Shoulders (deltoid caps)
+    const shL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), skinMat); shL.position.set(-0.215, 0.50, 0);
+    const shR = shL.clone(); shR.position.x = 0.215;
+    const shSuitL = new THREE.Mesh(new THREE.SphereGeometry(0.074, 16, 16), suitMat); shSuitL.position.copy(shL.position);
+    const shSuitR = shSuitL.clone(); shSuitR.position.copy(shR.position);
+    spinePivot.add(shL, shR, shSuitL, shSuitR);
 
-    // Ribcage & Spine
+    // Skeleton
     const skeletonGroup = new THREE.Group();
     spinePivot.add(skeletonGroup);
-    for (let i = 0; i < 6; i++) {
-      const y = 0.24 + i * 0.055;
-      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.115 - Math.abs(i - 3) * 0.008, 0.009, 6, 18), boneMat);
-      rib.rotation.x = Math.PI / 2;
-      rib.scale.set(1.15, 0.72, 1);
-      rib.position.set(0, y, 0);
+    for (let i = 0; i < 7; i++) {
+      const y = 0.22 + i * 0.048;
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.112 - Math.abs(i - 3) * 0.008, 0.0085, 6, 18), boneMat);
+      rib.rotation.x = Math.PI / 2; rib.scale.set(1.12, 0.70, 1); rib.position.set(0, y, 0.005);
       skeletonGroup.add(rib);
     }
-    const spineCol = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.54, 10), boneMat);
-    spineCol.position.set(0, 0.28, -0.055);
+    const spineCol = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.026, 0.54, 10), boneMat);
+    spineCol.position.set(0, 0.28, -0.052);
     skeletonGroup.add(spineCol);
 
     // Organs
     const organsGroup = new THREE.Group();
     spinePivot.add(organsGroup);
-    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), heartMat);
-    heart.scale.set(0.9, 1.15, 0.9);
-    heart.position.set(0.035, 0.38, 0.025);
-    organsGroup.add(heart);
+    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 14), heartMat);
+    heart.scale.set(0.9, 1.15, 0.9); heart.position.set(0.032, 0.39, 0.028);
+    const lungL = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.11, 8, 12), lungMat); lungL.position.set(-0.072, 0.40, 0.012);
+    const lungR = lungL.clone(); lungR.position.x = 0.072;
+    organsGroup.add(heart, lungL, lungR);
 
-    const lungL = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.11, 8, 12), lungMat);
-    lungL.position.set(-0.075, 0.39, 0.01);
-    const lungR = lungL.clone();
-    lungR.position.x = 0.075;
-    organsGroup.add(lungL, lungR);
-
-    // Head & Neck
+    // Contoured Head (neck + cranium + jaw + nose bridge)
     const headPivot = new THREE.Group();
-    headPivot.position.set(0, 0.62, 0);
+    headPivot.position.set(0, 0.61, 0);
     spinePivot.add(headPivot);
 
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.064, 0.11, 14), skinMat);
-    neck.position.set(0, 0.05, 0);
-    headPivot.add(neck);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.064, 0.12, 16), skinMat); neck.position.set(0, 0.055, -0.005);
+    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 24), skinMat); cranium.scale.set(0.86, 1.06, 0.94); cranium.position.set(0, 0.20, 0);
+    const jaw = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.042, 0.09, 16), skinMat); jaw.scale.set(0.95, 1, 1.08); jaw.position.set(0, 0.135, 0.025);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 8), skinMat); nose.rotation.x = Math.PI / 2.2; nose.position.set(0, 0.185, 0.105);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 16), boneMat); skull.scale.set(0.82, 1.0, 0.88); skull.position.set(0, 0.20, 0);
+    headPivot.add(neck, cranium, jaw, nose, skull);
 
-    const headSkin = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 20), skinMat);
-    headSkin.scale.set(0.88, 1.12, 0.95);
-    headSkin.position.set(0, 0.20, 0.01);
-    headPivot.add(headSkin);
+    // Limbs with joints, hands, and feet
+    function makeSculptedArm(x, y) {
+      const hip = new THREE.Group(); hip.position.set(x, y, 0); spinePivot.add(hip);
+      const uS = new THREE.Mesh(upperArmGeo, skinMat); hip.add(uS);
+      const uT = new THREE.Mesh(upperArmGeo, suitMat); uT.scale.set(1.10, 1.0, 1.10); hip.add(uT);
+      const uB = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.25, 8), boneMat); uB.position.y = -0.12; hip.add(uB);
 
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 16), boneMat);
-    skull.scale.set(0.85, 1.05, 0.9);
-    skull.position.set(0, 0.20, 0.005);
-    headPivot.add(skull);
+      const elbow = new THREE.Group(); elbow.position.y = -0.26; hip.add(elbow);
+      const eCap = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), skinMat); elbow.add(eCap);
+      const lS = new THREE.Mesh(forearmGeo, skinMat); elbow.add(lS);
+      const lT = new THREE.Mesh(forearmGeo, suitMat); lT.scale.set(1.10, 0.92, 1.10); elbow.add(lT);
+      const lB = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.008, 0.23, 8), boneMat); lB.position.y = -0.12; elbow.add(lB);
 
-    // Helper to build articulated limb (upper + lower + bone + suit)
-    function makeLimb(x, y, parent, lenU, lenL, rU, rL) {
-      const hip = new THREE.Group();
-      hip.position.set(x, y, 0);
-      parent.add(hip);
-
-      const uSkin = new THREE.Mesh(new THREE.CapsuleGeometry(rU, lenU, 8, 14), skinMat);
-      uSkin.position.y = -lenU / 2 - rU * 0.5;
-      hip.add(uSkin);
-
-      const uSuit = new THREE.Mesh(new THREE.CapsuleGeometry(rU + 0.01, lenU, 8, 14), suitMat);
-      uSuit.position.y = uSkin.position.y;
-      hip.add(uSuit);
-
-      const uBone = new THREE.Mesh(new THREE.CylinderGeometry(rU * 0.28, rU * 0.24, lenU, 8), boneMat);
-      uBone.position.y = uSkin.position.y;
-      hip.add(uBone);
-
-      const knee = new THREE.Group();
-      knee.position.y = -lenU - rU * 0.8;
-      hip.add(knee);
-
-      const lSkin = new THREE.Mesh(new THREE.CapsuleGeometry(rL, lenL, 8, 14), skinMat);
-      lSkin.position.y = -lenL / 2 - rL * 0.5;
-      knee.add(lSkin);
-
-      const lSuit = new THREE.Mesh(new THREE.CapsuleGeometry(rL + 0.009, lenL, 8, 14), suitMat);
-      lSuit.position.y = lSkin.position.y;
-      knee.add(lSuit);
-
-      const lBone = new THREE.Mesh(new THREE.CylinderGeometry(rL * 0.28, rL * 0.22, lenL, 8), boneMat);
-      lBone.position.y = lSkin.position.y;
-      knee.add(lBone);
-
-      return { hip, knee, uSkin, lSkin, uSuit, lSuit, uBone, lBone };
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.095, 0.072), skinMat);
+      hand.position.set(0, -0.295, 0.006); elbow.add(hand);
+      return { hip, knee: elbow, skins: [uS, eCap, lS, hand], suits: [uT, lT], bones: [uB, lB] };
     }
 
-    const armL = makeLimb(-0.245, 0.52, spinePivot, 0.24, 0.22, 0.048, 0.040);
-    const armR = makeLimb(0.245, 0.52, spinePivot, 0.24, 0.22, 0.048, 0.040);
-    const legL = makeLimb(-0.11, -0.05, pelvis, 0.36, 0.36, 0.072, 0.056);
-    const legR = makeLimb(0.11, -0.05, pelvis, 0.36, 0.36, 0.072, 0.056);
+    function makeSculptedLeg(x, y) {
+      const hip = new THREE.Group(); hip.position.set(x, y, 0); pelvis.add(hip);
+      const uS = new THREE.Mesh(thighGeo, skinMat); hip.add(uS);
+      const uT = new THREE.Mesh(thighGeo, suitMat); uT.scale.set(1.07, 1.0, 1.07); hip.add(uT);
+      const uB = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.015, 0.36, 8), boneMat); uB.position.y = -0.18; hip.add(uB);
 
-    const allSkinMeshes = [pelvisSkin, torsoSkin, neck, headSkin, armL.uSkin, armL.lSkin, armR.uSkin, armR.lSkin, legL.uSkin, legL.lSkin, legR.uSkin, legR.lSkin];
-    const allSuitMeshes = [pelvisSuit, torsoSuit, armL.uSuit, armL.lSuit, armR.uSuit, armR.lSuit, legL.uSuit, legL.lSuit, legR.uSuit, legR.lSuit];
-    const allBoneMeshes = [pelvisBone, skull, armL.uBone, armL.lBone, armR.uBone, armR.lBone, legL.uBone, legL.lBone, legR.uBone, legR.lBone];
+      const knee = new THREE.Group(); knee.position.y = -0.39; hip.add(knee);
+      const kCap = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 14), skinMat); knee.add(kCap);
+      const lS = new THREE.Mesh(calfGeo, skinMat); knee.add(lS);
+      const lT = new THREE.Mesh(calfGeo, suitMat); lT.scale.set(1.07, 0.98, 1.07); knee.add(lT);
+      const lB = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.36, 8), boneMat); lB.position.y = -0.19; knee.add(lB);
 
-    // --- 3D MACH CONE / BOW SHOCK ---
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.21), skinMat);
+      foot.position.set(0, -0.41, 0.055); knee.add(foot);
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.068, 0.22), suitMat);
+      boot.position.copy(foot.position); knee.add(boot);
+      return { hip, knee, skins: [uS, kCap, lS, foot], suits: [uT, lT, boot], bones: [uB, lB] };
+    }
+
+    const armL = makeSculptedArm(-0.22, 0.49);
+    const armR = makeSculptedArm(0.22, 0.49);
+    const legL = makeSculptedLeg(-0.105, -0.04);
+    const legR = makeSculptedLeg(0.105, -0.04);
+
+    const allSkinMeshes = [pelvisSkin, torsoSkin, shL, shR, neck, cranium, jaw, nose, ...armL.skins, ...armR.skins, ...legL.skins, ...legR.skins];
+    const allSuitMeshes = [pelvisSuit, torsoSuit, shSuitL, shSuitR, ...armL.suits, ...armR.suits, ...legL.suits, ...legR.suits];
+    const allBoneMeshes = [pelvisBone, skull, ...armL.bones, ...armR.bones, ...legL.bones, ...legR.bones];
+
+    // --- MACH CONE ---
     const coneMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
     });
-    const machCone = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.4, 32, 1, true), coneMat);
-    machCone.position.set(0, 1.35, 0.6);
-    machCone.rotation.x = Math.PI / 2;
+    const machCone = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.5, 36, 1, true), coneMat);
     scene.add(machCone);
 
-    // --- SHREDDED FABRIC & AIR STREAK PARTICLES ---
-    const P_COUNT = 260;
-    const pGeo = new THREE.BufferGeometry();
-    const pPos = new Float32Array(P_COUNT * 3);
-    const pVel = new Float32Array(P_COUNT);
-    for (let i = 0; i < P_COUNT; i++) {
-      pPos[i * 3] = (Math.random() - 0.5) * 1.4;
-      pPos[i * 3 + 1] = 0.2 + Math.random() * 1.7;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 3.0;
-      pVel[i] = 1.5 + Math.random() * 3.5;
+    // --- FIRE, SMOKE & SHRED PARTICLES ---
+    const F_COUNT = 180;
+    const fGeo = new THREE.BufferGeometry();
+    const fPos = new Float32Array(F_COUNT * 3);
+    const fLife = new Float32Array(F_COUNT);
+    for (let i = 0; i < F_COUNT; i++) {
+      fPos[i * 3] = (Math.random() - 0.5) * 0.55;
+      fPos[i * 3 + 1] = 0.6 + Math.random() * 1.1;
+      fPos[i * 3 + 2] = (Math.random() - 0.5) * 0.45;
+      fLife[i] = Math.random();
     }
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.045, transparent: true, opacity: 0.0, depthWrite: false });
-    const shredParticles = new THREE.Points(pGeo, pMat);
-    scene.add(shredParticles);
+    fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+    const fireMat = new THREE.PointsMaterial({
+      map: flameTex, size: 0.42, transparent: true, opacity: 0.0,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const firePoints = new THREE.Points(fGeo, fireMat);
+    scene.add(firePoints);
+
+    const S_COUNT = 110;
+    const sGeo = new THREE.BufferGeometry();
+    const sPos = new Float32Array(S_COUNT * 3);
+    for (let i = 0; i < S_COUNT; i++) {
+      sPos[i * 3] = (Math.random() - 0.5) * 0.7;
+      sPos[i * 3 + 1] = 0.7 + Math.random() * 1.3;
+      sPos[i * 3 + 2] = (Math.random() - 0.5) * 1.2;
+    }
+    sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    const smokeMat = new THREE.PointsMaterial({
+      map: smokeTex, size: 0.65, transparent: true, opacity: 0.0, depthWrite: false
+    });
+    const smokePoints = new THREE.Points(sGeo, smokeMat);
+    scene.add(smokePoints);
 
     // --- PHYSICS HELPERS ---
     function sliderToMph(pos) { return V_MIN_MPH * Math.pow(V_MAX_MPH / V_MIN_MPH, Math.max(0, Math.min(1, pos / 1000))); }
@@ -514,7 +598,6 @@
       if (sec >= 1e-6) return (sec * 1e6).toFixed(1) + ' µs';
       return (sec * 1e9).toFixed(1) + ' ns';
     }
-
     function computeAutoDistance(mph, beta, mode) {
       if (mode === 'accel') return beta >= 0.01 ? { distM: 1.0, label: '1-step relativistic' } : mph >= 1000 ? { distM: 1.2, label: 'Supersonic stride' } : { distM: 1.0, label: '1 m sprint launch' };
       if (beta >= 0.01) return { distM: 0.30, label: 'Relativistic plasma' };
@@ -545,19 +628,20 @@
       const effectiveG = (ekJ / dM) / (mKg * G_ACCEL);
       const durationSec = (2 * dM) / vMps;
 
-      // Aero
+      // Aero & Thermal
       const qPa = env.rho > 0 ? 0.5 * env.rho * vMps * vMps : 0;
       const qKpa = qPa / 1000;
       const qPsi = qPa * 0.0001450377;
       const T0K = env.rho > 0 ? env.tempK * (1 + 0.2 * mach * mach) : env.tempK;
       const T0C = T0K - 273.15;
       const T0F = T0C * 9 / 5 + 32;
+
       const clothingIntegrity = suit.isNaked ? 0 : Math.max(0, Math.min(1, 1 - qPsi / suit.tearPsi));
-      const thermalDamage = env.rho === 0 ? 0 : Math.max(0, Math.min(1, (T0F - 130) / Math.max(100, suit.burnF - 130)));
+      const scorchFactor = env.rho === 0 ? 0 : Math.max(0, Math.min(1, (T0C - suit.scorchC) / Math.max(50, suit.igniteC - suit.scorchC)));
+      const fireFactor = env.rho === 0 ? 0 : Math.max(0, Math.min(1, (T0C - suit.igniteC) / 300));
 
-      window.aeroState = { mach, dynamicPressurePsi: qPsi, dynamicPressureKpa: qKpa, stagnationTempF: T0F, stagnationTempC: T0C, clothingIntegrity, thermalDamage, suitKey: state.suitKey, altKey: state.altKey };
+      window.aeroState = { mach, dynamicPressurePsi: qPsi, dynamicPressureKpa: qKpa, stagnationTempF: T0F, stagnationTempC: T0C, clothingIntegrity, scorchFactor, fireFactor, suitKey: state.suitKey, altKey: state.altKey };
 
-      // UI Sync
       const isAccel = state.mode === 'accel';
       $('headerModePill').textContent = isAccel ? 'FLASH LAUNCH' : 'IMPACT';
       $('headerModePill').className = isAccel ? 'text-amber-300 font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30' : 'text-cyan-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30';
@@ -578,6 +662,7 @@
       $('aero-q-kpa').textContent = `${qKpa >= 1000 ? formatSci(qKpa, 'kPa') : qKpa.toFixed(1) + ' kPa'}`;
       $('aero-temp-f').textContent = Math.abs(T0F) >= 1e6 ? formatSci(T0F, '°F') : `${Math.round(T0F).toLocaleString()} °F`;
       $('aero-temp-c').textContent = Math.abs(T0C) >= 1e6 ? formatSci(T0C, '°C') : `${Math.round(T0C).toLocaleString()} °C`;
+      $('badgeTemp').textContent = Math.abs(T0C) >= 1e6 ? formatSci(T0C, '°C') : `${Math.round(T0C).toLocaleString()} °C`;
 
       $('telGForce').textContent = formatSci(effectiveG, 'G');
       $('telEnergyJ').textContent = formatSci(ekJ, 'J');
@@ -587,35 +672,35 @@
       $('scrubberReadout').textContent = formatTime(state.progress * durationSec);
       $('scrubberMaxLabel').textContent = formatTime(durationSec);
 
-      const ratio = 0.1 / Math.max(1e-18, durationSec);
-      $('badgePainCompare').textContent = ratio >= 1 ? `~${ratio >= 1000 ? formatSci(ratio) : ratio.toFixed(1)}× faster than pain (100 ms)` : `${(1/ratio).toFixed(1)}× longer than pain`;
+      const fireBadge = $('fireStatusBadge');
+      fireBadge.classList.toggle('hidden', fireFactor <= 0.05);
 
       const stBox = $('aero-status-box');
       if (env.rho === 0) {
-        stBox.textContent = 'Vacuum: Zero drag, shear, or thermal heating.';
+        stBox.textContent = 'Vacuum: Zero drag, shear, scorching, or fire.';
         stBox.className = 'bg-slate-950/80 border border-slate-700 rounded p-2 text-[10px] font-mono text-slate-300';
-      } else if (qPsi > 90) {
-        stBox.textContent = `Severe Shear (${Math.round(qPsi)} psi): ${suit.isNaked ? 'Tissue stripping & joint failure.' : 'Suit shredded — exposed mannequin scorched.'}`;
-        stBox.className = 'bg-red-950/50 border border-red-500/70 rounded p-2 text-[10px] font-mono text-red-300';
+      } else if (fireFactor > 0.05) {
+        stBox.textContent = `IGNITION (${Math.round(T0C)} °C): Above ${suit.igniteC} °C — active flames, smoke & fabric burning!`;
+        stBox.className = 'bg-orange-950/60 border border-orange-500/80 rounded p-2 text-[10px] font-mono text-orange-200';
+      } else if (scorchFactor > 0.05) {
+        stBox.textContent = `SCORCHING (${Math.round(T0C)} °C): Fabric darkening (ignites around ${suit.igniteC} °C).`;
+        stBox.className = 'bg-amber-950/50 border border-amber-500/70 rounded p-2 text-[10px] font-mono text-amber-200';
       } else if (!suit.isNaked && qPsi >= suit.tearPsi) {
-        stBox.textContent = `${suit.label} Failed (>${suit.tearPsi} psi): Clothes ripped off at launch.`;
-        stBox.className = 'bg-amber-950/50 border border-amber-500/70 rounded p-2 text-[10px] font-mono text-amber-300';
-      } else if (T0F >= suit.burnF) {
-        stBox.textContent = `Thermal Failure (${Math.round(T0F).toLocaleString()} °F): Severe charring / plasma.`;
-        stBox.className = 'bg-orange-950/50 border border-orange-500/70 rounded p-2 text-[10px] font-mono text-orange-300';
+        stBox.textContent = `${suit.label} SHREDDED (>${suit.tearPsi} psi): Too cool to burn (${Math.round(T0C)} °C), but wind blast tears suit off.`;
+        stBox.className = 'bg-red-950/50 border border-red-500/70 rounded p-2 text-[10px] font-mono text-red-300';
       } else {
-        stBox.textContent = `Intact — ${suit.label} holding under current airflow.`;
+        stBox.textContent = `Intact (${Math.round(T0C)} °C) — ${suit.label} scorches at ~${suit.scorchC} °C, ignites at ~${suit.igniteC} °C.`;
         stBox.className = 'bg-slate-950/80 border border-emerald-500/40 rounded p-2 text-[10px] font-mono text-emerald-300';
       }
 
       $('hudRegimeTitle').textContent = (isAccel ? 'FLASH LAUNCH: ' : 'IMPACT: ') + (beta >= 0.01 ? 'RELATIVISTIC PLASMA' : state.velocityMph >= 10000 ? 'VAPORIZATION' : state.velocityMph >= 1000 ? 'SUPERSONIC SHOCK' : state.velocityMph >= 300 ? 'LIQUEFACTION' : 'STRUCTURAL COLLAPSE');
-      $('telLimitNote').textContent = isAccel
-        ? 'Running launch lean subjects spine to rearward G-load while aerodynamic ram pressure shreds suit and heats leading edge.'
-        : 'Deceleration dumps kinetic energy into stopping distance, compressing soft tissue and stressing skeletal frame.';
     }
 
-    // --- ANIMATION & 3D POSE UPDATE ---
+    // --- ANIMATION LOOP ---
     let lastTs = performance.now();
+    const white = new THREE.Color(0xffffff);
+    const charBlack = new THREE.Color(0x181311);
+
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastTs) / 1000);
@@ -632,86 +717,108 @@
       const aero = window.aeroState;
       const suit = SUIT_PRESETS[state.suitKey];
       const impulse = Math.sin(state.progress * Math.PI);
+      const activeHeat = Math.max(0.35, impulse);
 
-      // Layer visibility
+      // Layers
       allSkinMeshes.forEach(m => m.visible = state.layers.muscle);
       skeletonGroup.visible = state.layers.skeleton;
       allBoneMeshes.forEach(m => m.visible = state.layers.skeleton);
       organsGroup.visible = state.layers.vascular;
 
-      // Suit visibility & live shredding opacity
-      const showSuit = !suit.isNaked && aero.clothingIntegrity > 0.05;
-      suitMat.color.setHex(suit.color);
-      // As event plays past start, suit rips off based on clothingIntegrity
-      const shredProgress = isAccel ? Math.min(1, state.progress * 2.2) : impulse;
-      const liveIntegrity = suit.isNaked ? 0 : Math.max(0, 1 - (1 - aero.clothingIntegrity) * shredProgress);
-      suitMat.opacity = Math.max(0, liveIntegrity * 0.94);
-      allSuitMeshes.forEach(m => m.visible = !suit.isNaked && liveIntegrity > 0.04);
+      // Suit Texture, Shredding & Scorch
+      if (!suit.isNaked) {
+        if (suitMat.map !== suitTextures[state.suitKey]) {
+          suitMat.map = suitTextures[state.suitKey];
+          suitMat.needsUpdate = true;
+        }
+        const shredProg = isAccel ? Math.min(1, state.progress * 2.0) : impulse;
+        const liveIntegrity = Math.max(0, 1 - (1 - aero.clothingIntegrity) * shredProg);
+        suitMat.opacity = Math.max(0, liveIntegrity * 0.98);
+        allSuitMeshes.forEach(m => m.visible = liveIntegrity > 0.04);
 
-      // Thermal scorching / plasma glow
-      const heat = aero.thermalDamage * Math.max(0.25, impulse);
-      skinMat.emissive.setRGB(heat * 1.0, heat * 0.28, heat * 0.05);
-      skinMat.emissiveIntensity = heat * 2.4;
-      suitMat.emissive.setRGB(heat * 0.9, heat * 0.22, 0);
-      suitMat.emissiveIntensity = heat * 1.8;
-      thermalLight.intensity = heat * 6.0;
+        // Darken texture to charcoal as scorchFactor climbs
+        const s = aero.scorchFactor * activeHeat;
+        suitMat.color.copy(white).lerp(charBlack, s * 0.85);
+        suitMat.emissive.setRGB(aero.fireFactor * activeHeat * 1.1, aero.fireFactor * activeHeat * 0.32, 0);
+        suitMat.emissiveIntensity = aero.fireFactor * activeHeat * 2.2;
+      } else {
+        allSuitMeshes.forEach(m => m.visible = false);
+      }
+
+      // Skin thermal glow/char
+      const skinBurn = aero.scorchFactor * activeHeat;
+      skinMat.color.copy(baseSkinColor).lerp(scorchColor, skinBurn * 0.65);
+      skinMat.emissive.setRGB(aero.fireFactor * activeHeat * 1.0, aero.fireFactor * activeHeat * 0.25, aero.fireFactor * activeHeat * 0.03);
+      skinMat.emissiveIntensity = aero.fireFactor * activeHeat * 1.8;
+
+      // Fire & Smoke Plumes
+      const fAmp = aero.fireFactor * (0.45 + 0.55 * impulse);
+      fireMat.opacity = fAmp > 0.02 ? Math.min(0.95, 0.2 + fAmp * 0.75) : 0;
+      smokeMat.opacity = (aero.scorchFactor > 0.15 || fAmp > 0.02) ? Math.min(0.65, aero.scorchFactor * 0.45 + fAmp * 0.25) : 0;
+      fireLight.intensity = fAmp * 8.5;
+
+      if (fireMat.opacity > 0.01) {
+        const fa = fGeo.attributes.position.array;
+        for (let i = 0; i < F_COUNT; i++) {
+          fa[i * 3 + 1] += (0.8 + Math.random() * 1.6) * dt;
+          fa[i * 3 + 2] -= (isAccel ? 2.8 : 0.4) * dt;
+          fLife[i] += dt * 1.6;
+          if (fLife[i] > 1.0) {
+            fLife[i] = 0;
+            fa[i * 3] = (Math.random() - 0.5) * 0.52;
+            fa[i * 3 + 1] = 0.65 + Math.random() * 0.9;
+            fa[i * 3 + 2] = (Math.random() - 0.5) * 0.35 + (isAccel ? 0.15 : 0);
+          }
+        }
+        fGeo.attributes.position.needsUpdate = true;
+      }
+
+      if (smokeMat.opacity > 0.01) {
+        const sa = sGeo.attributes.position.array;
+        for (let i = 0; i < S_COUNT; i++) {
+          sa[i * 3 + 1] += 0.9 * dt;
+          sa[i * 3 + 2] -= (isAccel ? 3.2 : 0.5) * dt;
+          if (sa[i * 3 + 1] > 2.4 || sa[i * 3 + 2] < -2.4) {
+            sa[i * 3] = (Math.random() - 0.5) * 0.55;
+            sa[i * 3 + 1] = 0.75 + Math.random() * 0.8;
+            sa[i * 3 + 2] = (Math.random() - 0.5) * 0.3;
+          }
+        }
+        sGeo.attributes.position.needsUpdate = true;
+      }
 
       // Heartbeat
       const beat = 1 + Math.sin(now * 0.009) * 0.08;
       heart.scale.set(0.9 * beat, 1.15 * beat, 0.9 * beat);
 
-      // --- POSE SWAP: RUNNING LAUNCH vs BRACED IMPACT ---
+      // Pose Swap
       if (isAccel) {
-        // Dynamic Flash running launch pose (leaning forward into +Z)
-        const stride = state.playing ? Math.sin(now * 0.008) * 0.25 : 0;
-        pelvis.position.y = 0.94;
-        pelvis.rotation.x = 0.22;
-        spinePivot.rotation.x = 0.42 + impulse * 0.12;
-        headPivot.rotation.x = -0.35 - impulse * 0.15; // head up looking forward, snapping slightly back at peak G
-
-        legL.hip.rotation.x = -0.95 + stride; legL.knee.rotation.x = 1.05;
-        legR.hip.rotation.x = 0.72 - stride;  legR.knee.rotation.x = 0.35;
-        armL.hip.rotation.x = 0.75 - stride;  armL.knee.rotation.x = -1.15;
-        armR.hip.rotation.x = -0.88 + stride; armR.knee.rotation.x = -1.25;
+        const stride = state.playing ? Math.sin(now * 0.009) * 0.28 : 0;
+        pelvis.position.y = 0.93;
+        pelvis.rotation.x = 0.24;
+        spinePivot.rotation.x = 0.44 + impulse * 0.10;
+        headPivot.rotation.x = -0.40 - impulse * 0.14;
+        legL.hip.rotation.x = -0.98 + stride; legL.knee.rotation.x = 1.08;
+        legR.hip.rotation.x = 0.74 - stride;  legR.knee.rotation.x = 0.36;
+        armL.hip.rotation.x = 0.78 - stride;  armL.knee.rotation.x = -1.20;
+        armR.hip.rotation.x = -0.92 + stride; armR.knee.rotation.x = -1.30;
       } else {
-        // Braced upright impact pose with G-force compression
-        pelvis.position.y = 0.98 - impulse * 0.12;
+        pelvis.position.y = 0.96 - impulse * 0.12;
         pelvis.rotation.x = 0;
         spinePivot.rotation.x = impulse * 0.18;
         headPivot.rotation.x = impulse * 0.32;
-
-        legL.hip.rotation.x = -0.08 - impulse * 0.15; legL.knee.rotation.x = 0.16 + impulse * 0.28;
-        legR.hip.rotation.x = -0.08 - impulse * 0.15; legR.knee.rotation.x = 0.16 + impulse * 0.28;
-        armL.hip.rotation.x = -0.25 - impulse * 0.2;  armL.knee.rotation.x = -0.4;
-        armR.hip.rotation.x = -0.25 - impulse * 0.2;  armR.knee.rotation.x = -0.4;
+        legL.hip.rotation.x = -0.06 - impulse * 0.14; legL.knee.rotation.x = 0.12 + impulse * 0.26;
+        legR.hip.rotation.x = -0.06 - impulse * 0.14; legR.knee.rotation.x = 0.12 + impulse * 0.26;
+        armL.hip.rotation.x = -0.20 - impulse * 0.18; armL.knee.rotation.x = -0.35;
+        armR.hip.rotation.x = -0.20 - impulse * 0.18; armR.knee.rotation.x = -0.35;
       }
 
-      // Mach cone
+      // Mach Cone
       const showCone = state.layers.vectors && state.altKey !== 'vacuum' && aero.mach >= 1.0;
       coneMat.opacity = showCone ? Math.min(0.32, 0.08 + (aero.mach - 1) * 0.04) * (0.4 + 0.6 * impulse) : 0;
-      coneMat.color.setHex(aero.mach >= 10 ? 0xf97316 : 0x38bdf8);
-      machCone.position.set(0, isAccel ? 1.25 : 1.05, isAccel ? -0.15 : 0);
-      machCone.rotation.x = isAccel ? -Math.PI / 2 + 0.35 : Math.PI;
-
-      // Shredded fabric & wind streak particles
-      const arr = pGeo.attributes.position.array;
-      const tearing = !suit.isNaked && aero.clothingIntegrity < 0.99 && state.altKey !== 'vacuum';
-      const activeParticles = tearing || (state.altKey !== 'vacuum' && aero.mach > 0.8);
-      pMat.opacity = activeParticles ? Math.min(0.9, 0.25 + (1 - aero.clothingIntegrity) * 0.65) : 0;
-      pMat.color.setHex(tearing ? suit.color : (aero.mach >= 5 ? 0xfb923c : 0x38bdf8));
-
-      if (activeParticles) {
-        const speedFactor = 0.8 + Math.min(6, aero.mach * 1.2);
-        for (let i = 0; i < P_COUNT; i++) {
-          arr[i * 3 + 2] -= pVel[i] * speedFactor * dt;
-          if (arr[i * 3 + 2] < -2.2) {
-            arr[i * 3 + 2] = 0.8 + Math.random() * 0.8;
-            arr[i * 3] = (Math.random() - 0.5) * 0.85;
-            arr[i * 3 + 1] = 0.4 + Math.random() * 1.3;
-          }
-        }
-        pGeo.attributes.position.needsUpdate = true;
-      }
+      coneMat.color.setHex(aero.mach >= 5 ? 0xf97316 : 0x38bdf8);
+      machCone.position.set(0, isAccel ? 1.24 : 1.08, isAccel ? -0.15 : 0);
+      machCone.rotation.x = isAccel ? -Math.PI / 2 + 0.38 : Math.PI;
 
       controls.update();
       renderer.render(scene, camera);
@@ -775,7 +882,6 @@
       renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
-    // Init
     $('speedLogSlider').value = mphToSlider(217);
     updateTelemetry();
     requestAnimationFrame(animate);
