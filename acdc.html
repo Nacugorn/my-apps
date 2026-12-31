@@ -2,8 +2,8 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ImpactBiomech Studio — Deceleration &amp; Flash Acceleration Visualizer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AcDc 3D — ImpactBiomech Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,98 +13,110 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
         }
       }
     };
   </script>
   <style>
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      background: #1e293b;
-      border-radius: 9999px;
-      outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #22d3ee;
-      border: 2px solid #020617;
-      cursor: pointer;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
-      transition: transform 0.1s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-    input[type="range"].amber-thumb::-webkit-slider-thumb {
-      background: #f59e0b;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
-    }
-    input[type="range"].crimson-thumb::-webkit-slider-thumb {
-      background: #f43f5e;
-      box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
-    }
-    input[type="range"].violet-thumb::-webkit-slider-thumb {
-      background: #a78bfa;
-      box-shadow: 0 0 14px rgba(167, 139, 250, 0.7);
-    }
-    .telemetry-grid {
-      background-color: #020617;
-      background-image:
-        linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
-      background-size: 32px 32px;
-    }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; background: #1e293b; border-radius: 9999px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #22d3ee; border: 2px solid #020617; cursor: pointer; box-shadow: 0 0 10px rgba(34,211,238,.55); }
+    input[type="range"].amber-thumb::-webkit-slider-thumb { background: #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,.5); }
+    input[type="range"].crimson-thumb::-webkit-slider-thumb { background: #f43f5e; box-shadow: 0 0 10px rgba(244,63,94,.5); }
+    input[type="range"].violet-thumb::-webkit-slider-thumb { background: #a78bfa; box-shadow: 0 0 12px rgba(167,139,250,.7); }
+    #threeContainer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30">
 
-  <!-- Top Telemetry Header -->
+  <!-- Header -->
   <header class="border-b border-slate-800/90 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
-          </svg>
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100 flex items-center gap-2 flex-wrap">
-            ImpactBiomech <span id="headerModePill" class="text-cyan-400 font-mono text-xs px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30">IMPACT</span>
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight flex items-center gap-2">
+            AcDc <span class="text-violet-300 font-mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/30">3D</span>
+            <span id="headerModePill" class="text-cyan-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30">IMPACT</span>
           </h1>
-          <p class="text-[11px] text-slate-400 font-mono uppercase tracking-wider">Deceleration &amp; Comic-Book Flash Acceleration Visualizer</p>
+          <p class="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Accelerate / Decelerate · 3D Biomech &amp; Aero Rig</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-2 text-xs font-mono flex-wrap">
-        <span id="headerSubjectBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          180 lb / 81.6 kg
-        </span>
-        <span id="headerGammaBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">
-          γ = 1.0000
-        </span>
-        <span id="headerSlowMoBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
-          AUTO: 8.0s
-        </span>
+      <div class="flex items-center gap-1.5 text-[11px] font-mono flex-wrap">
+        <span id="headerSubjectBadge" class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300">180 lb / 81.6 kg</span>
+        <span id="headerGammaBadge" class="px-2 py-0.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">γ = 1.0000</span>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-    <!-- LEFT CONTROL PANEL -->
-    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+    <!-- 3D VIEWPORT (First on mobile for instant visual feedback) -->
+    <section class="lg:col-span-7 xl:col-span-8 lg:order-2 flex flex-col gap-3">
+      <div class="relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col shadow-2xl">
+        <!-- Top HUD -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-950/90 border-b border-slate-800 text-[11px] font-mono z-10">
+          <span id="hudRegimeTitle" class="text-amber-400 font-semibold uppercase">IMPACT: STRUCTURAL COLLAPSE</span>
+          <div class="flex items-center gap-2">
+            <span id="hudPoseBadge" class="text-[10px] text-slate-300 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded">POSE: BRACED</span>
+            <button id="resetCamBtn" type="button" class="text-[10px] text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 px-2 py-0.5 rounded cursor-pointer">RESET CAM</button>
+          </div>
+        </div>
+
+        <!-- Three.js Canvas -->
+        <div id="threeContainer" class="relative w-full h-[380px] sm:h-[460px] lg:h-[580px] bg-[radial-gradient(circle_at_50%_40%,#0f172a_0%,#020617_75%)]">
+          <div class="pointer-events-none absolute top-2 left-2 text-[10px] font-mono text-slate-400 bg-slate-950/70 px-2 py-1 rounded border border-slate-800/80">
+            Drag to orbit · Pinch/scroll to zoom
+          </div>
+          <div id="threeError" class="hidden absolute bottom-2 left-2 right-2 bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-mono p-2 rounded"></div>
+        </div>
+
+        <!-- Status Strip -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+          <div class="flex flex-wrap gap-x-3 gap-y-1">
+            <span class="text-slate-400">PULSE: <strong id="badgePulse" class="text-cyan-300">8.7 ms</strong></span>
+            <span class="text-slate-400">LOAD: <strong id="badgeG" class="text-rose-300">1,140 G</strong></span>
+            <span class="text-slate-400">SUIT: <strong id="badgeSuit" class="text-emerald-300">100%</strong></span>
+          </div>
+          <span id="badgePainCompare" class="text-amber-300">~11.5× faster than pain (100 ms)</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="bg-slate-950/95 border-t border-slate-800 px-3 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="playPauseBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-200 text-xs font-mono font-semibold cursor-pointer">
+                <span id="playIcon">▶</span> <span id="playText">PLAY</span>
+              </button>
+              <button id="stepBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono cursor-pointer">+2%</button>
+              <button id="resetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono cursor-pointer">RESET</button>
+              <div class="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5 text-[10px] font-mono">
+                <button type="button" data-speed="0.5" class="speed-btn px-2 py-1 rounded text-slate-400 cursor-pointer">0.5×</button>
+                <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 cursor-pointer">1×</button>
+                <button type="button" data-speed="2" class="speed-btn px-2 py-1 rounded text-slate-400 cursor-pointer">2×</button>
+              </div>
+            </div>
+            <div class="font-mono text-[11px] text-slate-300">
+              <span id="scrubberReadout" class="text-cyan-300 font-semibold">0.0 ms</span> / <span id="scrubberMaxLabel">8.7 ms</span>
+            </div>
+          </div>
+          <input id="timeScrubber" type="range" min="0" max="1000" step="1" value="0" class="w-full crimson-thumb" />
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS SIDEBAR -->
+    <aside class="lg:col-span-5 xl:col-span-4 lg:order-1 flex flex-col gap-3">
 
       <!-- Mode Toggle -->
       <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3">
@@ -113,1224 +125,660 @@
           <button id="modeDecelBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-cyan-500/20 border-cyan-400 text-cyan-200">
             DECELERATION<br><span class="text-[10px] font-normal opacity-80">Impact / Stop</span>
           </button>
-          <button id="modeAccelBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400 hover:border-amber-500/50 hover:text-amber-200">
-            ACCELERATION<br><span class="text-[10px] font-normal opacity-80">Flash / Launch</span>
+          <button id="modeAccelBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400">
+            ACCELERATION<br><span class="text-[10px] font-normal opacity-80">Flash / Run Launch</span>
           </button>
         </div>
       </section>
 
-      <!-- 1. Primary Velocity -->
-      <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 flex flex-col gap-3">
+      <!-- Velocity -->
+      <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 flex flex-col gap-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">1. Velocity (10 mph → 0.999999c)</h2>
-          <span id="betaReadout" class="font-mono text-[11px] text-violet-300 bg-violet-500/10 border border-violet-500/30 px-2 py-0.5 rounded">β = 0.000000c</span>
+          <h2 class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">1. Velocity</h2>
+          <span id="betaReadout" class="font-mono text-[10px] text-violet-300 bg-violet-500/10 border border-violet-500/30 px-1.5 py-0.5 rounded">β = 0.000000c</span>
         </div>
-
         <div class="flex items-center gap-2">
-          <input id="velocityInput" type="number" min="1" max="670616628" step="any" value="217" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-cyan-200 font-mono text-sm font-semibold focus:outline-none focus:border-cyan-400" />
-          <span class="font-mono text-xs text-slate-400 shrink-0">mph</span>
+          <input id="velocityInput" type="number" min="1" max="670616628" step="any" value="217" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-200 font-mono text-sm font-semibold focus:outline-none focus:border-cyan-400" />
+          <span class="font-mono text-xs text-slate-400">mph</span>
         </div>
-
-        <div>
-          <input id="speedLogSlider" type="range" min="0" max="1000" step="0.5" value="200" class="w-full violet-thumb" />
-          <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1.5">
-            <span>10 mph</span>
-            <span>Mach 10</span>
-            <span>Orbital</span>
-            <span>0.1c</span>
-            <span>0.999999c</span>
-          </div>
-        </div>
-
+        <input id="speedLogSlider" type="range" min="0" max="1000" step="0.5" value="200" class="w-full violet-thumb" />
         <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
-          <div class="rounded bg-slate-950/70 border border-slate-800 px-2 py-1 text-center">
-            <div class="text-slate-500">MACH</div>
-            <div id="machReadout" class="text-slate-200 font-semibold">0.28 M</div>
-          </div>
-          <div class="rounded bg-slate-950/70 border border-slate-800 px-2 py-1 text-center">
-            <div class="text-slate-500">m/s</div>
-            <div id="mpsReadout" class="text-slate-200 font-semibold">97</div>
-          </div>
-          <div class="rounded bg-slate-950/70 border border-slate-800 px-2 py-1 text-center">
-            <div class="text-slate-500">GAMMA (γ)</div>
-            <div id="gammaReadout" class="text-violet-300 font-semibold">1.0000</div>
-          </div>
+          <div class="rounded bg-slate-950/70 border border-slate-800 px-2 py-1 text-center"><div class="text-slate-500">MACH</div><div id="machReadout" class="text-slate-200 font-semibold">0.28 M</div></div>
+          <div class="rounded bg-slate-950/70 border border-slate-800 px-2 py-1 text-center"><div class="text-slate-500">m/s</div><div id="mpsReadout" class="text-slate-200 font-semibold">97</div></div>
+          <div class="rounded bg-slate-950/70 border border-slate-800 px-2 py-1 text-center"><div class="text-slate-500">GAMMA</div><div id="gammaReadout" class="text-violet-300 font-semibold">1.0000</div></div>
         </div>
-      </section>
-
-      <!-- 2. Scenario Presets -->
-      <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-4">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">2. Speed Presets</h2>
-        <select id="speedPresetSelect" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-cyan-200 font-mono text-xs focus:outline-none focus:border-cyan-400 cursor-pointer">
+        <select id="speedPresetSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-200 font-mono text-xs cursor-pointer">
           <option value="rigid10">10 mph — Rigid Bump (5 mm)</option>
           <option value="crash40">40 mph — Severe Car Crash</option>
           <option value="challenger" selected>217 mph — Challenger Impact</option>
           <option value="mach26">2,000 mph — Mach 2.6 Rifle / Jet</option>
+          <option value="mach3">2,300 mph — Flash Mach 3 Shred Test</option>
           <option value="flash10">7,673 mph — Flash Mach 10</option>
           <option value="mach25">19,182 mph — Mach 25 Orbital</option>
           <option value="rel01">0.10 c — Speedster (67.1M mph)</option>
-          <option value="rel05">0.50 c — Half Light Speed</option>
           <option value="rel099">0.99 c — Relativistic (γ ≈ 7.1)</option>
-          <option value="limit">0.999999 c — Light-Speed Limit</option>
         </select>
       </section>
 
-      <!-- 3. Subject & Distance -->
-      <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 flex flex-col gap-3">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400">3. Subject &amp; Zone Geometry</h2>
-
-        <div class="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="weightInput" class="text-xs font-medium text-slate-300">Subject Weight (lb)</label>
-            <span id="weightKgDisplay" class="font-mono text-[11px] text-emerald-400">81.6 kg</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="weightInput" type="number" min="1" step="any" value="180" class="w-full px-2.5 py-1.5 rounded-md bg-slate-900 border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:border-cyan-500" />
-            <span class="text-[11px] font-mono text-slate-400">lb</span>
-          </div>
+      <!-- Subject & Distance -->
+      <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono uppercase tracking-wider text-slate-400">2. Weight &amp; Distance</span>
+          <span id="weightKgDisplay" class="font-mono text-[11px] text-emerald-400">81.6 kg</span>
         </div>
-
-        <div class="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <div class="flex items-center gap-2">
-              <label for="stopDistSlider" id="distLabel" class="text-xs font-medium text-slate-300">Stopping Distance (d)</label>
-              <span id="stopDistAutoBadge" class="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">AUTO</span>
-            </div>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <span class="text-[10px] font-mono text-slate-400">Auto</span>
-              <input id="autoStopDistToggle" type="checkbox" checked class="sr-only peer" />
-              <div class="w-8 h-4 bg-slate-800 rounded-full peer border border-slate-700 peer-checked:bg-emerald-500/30 peer-checked:border-emerald-400/60 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-2.5 after:h-2.5 after:bg-slate-400 peer-checked:after:bg-emerald-300 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+        <div class="flex items-center gap-2">
+          <input id="weightInput" type="number" min="1" step="any" value="180" class="w-full px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-slate-100 font-mono text-xs" />
+          <span class="text-[11px] font-mono text-slate-400">lb</span>
+        </div>
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-slate-300" id="distLabel">Stopping Distance (d)</span>
+            <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-mono text-emerald-300">
+              <input id="autoStopDistToggle" type="checkbox" checked class="accent-emerald-400" /> AUTO
             </label>
           </div>
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span id="stopDistVal" class="font-mono text-[11px] text-amber-300">0.42 m (1.38 ft)</span>
-            <span id="stopDistModeNote" class="text-[10px] font-mono text-emerald-400/90">Cabin / torso crush</span>
+          <div class="flex justify-between text-[10px] font-mono mb-1">
+            <span id="stopDistVal" class="text-amber-300">0.38 m (1.25 ft)</span>
+            <span id="stopDistModeNote" class="text-emerald-400/90">Cabin / torso crush</span>
           </div>
           <input id="stopDistSlider" type="range" min="0" max="1000" step="1" value="580" class="w-full amber-thumb" />
-          <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-            <span>5 mm</span>
-            <span>0.1 m</span>
-            <span>1.0 m (1 step)</span>
-            <span>10 m</span>
-          </div>
         </div>
       </section>
 
-      <!-- ENVIRONMENT & SUIT DRAWER -->
-      <details open class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 text-slate-100">
+      <!-- Environment & Suit Drawer -->
+      <details open class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 text-slate-100">
         <summary class="cursor-pointer select-none flex items-center justify-between font-mono text-xs tracking-wider text-cyan-400 uppercase font-semibold">
-          <span>Environment &amp; Suit (Aero / Thermal)</span>
+          <span>Environment &amp; Suit</span>
           <span id="aero-summary-badge" class="text-[10px] font-normal text-slate-400">Sea Level · Everyday</span>
         </summary>
-
-        <div class="mt-4 space-y-3.5">
-          <!-- Altitude Presets -->
-          <div>
-            <div class="text-[10px] font-mono text-slate-400 uppercase mb-1.5">Altitude / Air Density</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="altitude-buttons">
-              <button type="button" data-alt="sea" class="alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-cyan-500/20 border border-cyan-400 text-cyan-200 cursor-pointer">Sea Level</button>
-              <button type="button" data-alt="cruise" class="alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">35k ft</button>
-              <button type="button" data-alt="strat" class="alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">100k ft</button>
-              <button type="button" data-alt="vacuum" class="alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Vacuum</button>
+        <div class="mt-3 space-y-3">
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-alt="sea" class="alt-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-cyan-500/20 border border-cyan-400 text-cyan-200 cursor-pointer">Sea Lvl</button>
+            <button type="button" data-alt="cruise" class="alt-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">35k ft</button>
+            <button type="button" data-alt="strat" class="alt-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">100k ft</button>
+            <button type="button" data-alt="vacuum" class="alt-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Vacuum</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-suit="everyday" class="suit-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-amber-500/20 border border-amber-400 text-amber-200 cursor-pointer">Everyday</button>
+            <button type="button" data-suit="tactical" class="suit-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Flight</button>
+            <button type="button" data-suit="speedster" class="suit-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Speedster</button>
+            <button type="button" data-suit="bare" class="suit-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Bare</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-slate-950/80 border border-slate-800 rounded p-2">
+              <div class="text-[9px] font-mono text-slate-500 uppercase">Dyn Pressure (q)</div>
+              <div id="aero-q-psi" class="text-sm font-mono font-semibold text-cyan-300">0.0 psi</div>
+              <div id="aero-q-kpa" class="text-[10px] font-mono text-slate-400">0.0 kPa</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded p-2">
+              <div class="text-[9px] font-mono text-slate-500 uppercase">Stag Temp (T₀)</div>
+              <div id="aero-temp-f" class="text-sm font-mono font-semibold text-orange-400">59 °F</div>
+              <div id="aero-temp-c" class="text-[10px] font-mono text-slate-400">15 °C</div>
             </div>
           </div>
-
-          <!-- Suit Material Presets -->
-          <div>
-            <div class="text-[10px] font-mono text-slate-400 uppercase mb-1.5">Suit Material</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="suit-buttons">
-              <button type="button" data-suit="everyday" class="suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-amber-500/20 border border-amber-400 text-amber-200 cursor-pointer">Everyday</button>
-              <button type="button" data-suit="tactical" class="suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Flight Suit</button>
-              <button type="button" data-suit="speedster" class="suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Speedster</button>
-              <button type="button" data-suit="bare" class="suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer">Bare Model</button>
-            </div>
-          </div>
-
-          <!-- Aero Telemetry Readout -->
-          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
-            <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5">
-              <div class="text-[10px] font-mono text-slate-500 uppercase">Dynamic Pressure (q)</div>
-              <div id="aero-q-psi" class="text-sm font-mono font-semibold text-cyan-300 mt-0.5 truncate">0.0 psi</div>
-              <div id="aero-q-kpa" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">0.0 kPa · Mach 0.00</div>
-            </div>
-
-            <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5">
-              <div class="text-[10px] font-mono text-slate-500 uppercase">Stagnation Temp (T₀)</div>
-              <div id="aero-temp-f" class="text-sm font-mono font-semibold text-orange-400 mt-0.5 truncate">59 °F</div>
-              <div id="aero-temp-c" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">15 °C · Ambient</div>
-            </div>
-          </div>
-
-          <!-- Material Status Banner -->
-          <div id="aero-status-box" class="bg-slate-950/80 border border-emerald-500/40 rounded-lg p-2.5 text-[11px] font-mono text-emerald-300 leading-relaxed">
-            Intact — Minimal aerodynamic load.
-          </div>
+          <div id="aero-status-box" class="bg-slate-950/80 border border-emerald-500/40 rounded p-2 text-[10px] font-mono text-emerald-300">Intact — Minimal aerodynamic load.</div>
         </div>
       </details>
 
-      <!-- 4. Telemetry -->
-      <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400">4. Auto-Computed Telemetry</h2>
-          <span id="regimeBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">COLLAPSE</span>
+      <!-- Telemetry & Layers -->
+      <section class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 flex flex-col gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded bg-slate-950/80 border border-slate-800 p-2"><div class="text-[9px] font-mono text-slate-500 uppercase">Peak G-Force</div><div id="telGForce" class="text-sm font-mono font-semibold text-cyan-300">1,264 G</div></div>
+          <div class="rounded bg-slate-950/80 border border-slate-800 p-2"><div class="text-[9px] font-mono text-slate-500 uppercase">Kinetic Energy</div><div id="telEnergyJ" class="text-sm font-mono font-semibold text-rose-300">3.84e5 J</div></div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-lg bg-slate-950/80 border border-slate-800/90 p-2.5">
-            <div class="text-[10px] font-mono text-slate-500 uppercase">Peak G-Force</div>
-            <div id="telGForce" class="text-sm font-mono font-semibold text-cyan-300 mt-0.5 truncate">1,140 G</div>
-            <div id="telDuration" class="text-[10px] font-mono text-slate-400 mt-0.5">Δt: 8.7 ms</div>
-          </div>
-          <div class="rounded-lg bg-slate-950/80 border border-slate-800/90 p-2.5">
-            <div class="text-[10px] font-mono text-slate-500 uppercase">Effective Force</div>
-            <div id="telForce" class="text-sm font-mono font-semibold text-slate-100 mt-0.5 truncate">205,200 lb</div>
-            <div id="telForceAlt" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">102.6 tons · 913 kN</div>
-          </div>
-          <div class="rounded-lg bg-slate-950/80 border border-slate-800/90 p-2.5 col-span-2">
-            <div class="flex items-center justify-between">
-              <div class="text-[10px] font-mono text-slate-500 uppercase">Relativistic Kinetic Energy (Eₖ)</div>
-              <div id="telTnt" class="text-[10px] font-mono text-amber-300 font-semibold">0.00009 tons TNT</div>
-            </div>
-            <div id="telEnergyJ" class="text-sm font-mono font-semibold text-rose-300 mt-0.5">3.84 × 10⁵ J</div>
-          </div>
-          <div id="aeroTempCard" class="rounded-lg bg-amber-950/25 border border-amber-500/30 p-2.5 col-span-2 hidden">
-            <div class="text-[10px] font-mono text-amber-400 uppercase">Aerodynamic Stagnation Temp (Air Friction)</div>
-            <div id="telAeroTemp" class="text-sm font-mono font-semibold text-amber-200 mt-0.5">75 °F (297 K)</div>
-            <div id="telAeroNote" class="text-[10px] font-mono text-amber-300/80 mt-0.5">Negligible heating</div>
-          </div>
-        </div>
-
-        <div class="rounded-lg bg-slate-950/80 border border-slate-800/90 p-2.5 text-[11px]">
-          <div class="font-mono text-slate-500 uppercase text-[10px] mb-0.5">Physiological Regime</div>
-          <div id="telLimitNote" class="text-slate-300 leading-relaxed">
-            Bones fracture and soft tissue separates; rigid-body model remains approximate.
-          </div>
-        </div>
-
-        <!-- Layer Toggles -->
-        <div class="grid grid-cols-2 gap-2 text-[11px]">
-          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input id="toggleMuscle" type="checkbox" checked class="accent-cyan-400 rounded" />
-            <span class="text-slate-300">Soft Tissue</span>
-          </label>
-          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input id="toggleSkeleton" type="checkbox" checked class="accent-cyan-400 rounded" />
-            <span class="text-slate-300">Skeletal Frame</span>
-          </label>
-          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer hover:border-slate-700 col-span-2">
-            <input id="toggleVascular" type="checkbox" checked class="accent-rose-500 rounded" />
-            <span class="text-rose-200">Vascular &amp; Organs (Heart, Lungs, Liver, Arteries)</span>
-          </label>
-          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer hover:border-slate-700 col-span-2">
-            <input id="toggleVectors" type="checkbox" checked class="accent-cyan-400 rounded" />
-            <span class="text-slate-300">Force Vectors &amp; Shock / Mach Cones</span>
-          </label>
+        <div id="telLimitNote" class="rounded bg-slate-950/80 border border-slate-800 p-2 text-[11px] text-slate-300 leading-snug">Extensive skeletal fractures and severe compressive trauma.</div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <label class="flex items-center gap-1.5 px-2 py-1.5 rounded bg-slate-950/60 border border-slate-800 cursor-pointer"><input id="toggleMuscle" type="checkbox" checked class="accent-cyan-400" /> Skin / Shell</label>
+          <label class="flex items-center gap-1.5 px-2 py-1.5 rounded bg-slate-950/60 border border-slate-800 cursor-pointer"><input id="toggleSkeleton" type="checkbox" checked class="accent-cyan-400" /> Skeleton</label>
+          <label class="flex items-center gap-1.5 px-2 py-1.5 rounded bg-slate-950/60 border border-slate-800 cursor-pointer"><input id="toggleVascular" type="checkbox" checked class="accent-rose-500" /> Organs</label>
+          <label class="flex items-center gap-1.5 px-2 py-1.5 rounded bg-slate-950/60 border border-slate-800 cursor-pointer"><input id="toggleVectors" type="checkbox" checked class="accent-amber-400" /> Mach Cone</label>
         </div>
       </section>
-
     </aside>
-
-    <!-- RIGHT CANVAS VISUALIZATION -->
-    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
-      <div class="relative flex-1 min-h-[460px] lg:min-h-[640px] rounded-xl border border-slate-800 telemetry-grid overflow-hidden flex flex-col shadow-2xl">
-
-        <!-- Top HUD -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-950/85 border-b border-slate-800/80 text-[11px] font-mono">
-          <span id="hudRegimeTitle" class="text-orange-400 font-semibold uppercase tracking-wide">
-            DECELERATION: STRUCTURAL COLLAPSE
-          </span>
-          <div class="flex items-center gap-2">
-            <span id="hudContractionLabel" class="hidden text-violet-300 bg-violet-500/15 border border-violet-500/40 px-2 py-0.5 rounded">
-              Lorentz: 100%
-            </span>
-            <span class="flex items-center gap-1">
-              <span class="w-2 h-2 rounded-sm bg-emerald-400"></span>
-              <span class="w-2 h-2 rounded-sm bg-amber-400"></span>
-              <span class="w-2 h-2 rounded-sm bg-orange-500"></span>
-              <span class="w-2 h-2 rounded-sm bg-rose-500"></span>
-              <span class="w-2 h-2 rounded-sm bg-violet-400"></span>
-            </span>
-          </div>
-        </div>
-
-        <!-- Canvas Container -->
-        <div id="canvasContainer" class="relative flex-1 w-full min-h-[360px]">
-          <canvas id="simCanvas" class="w-full h-full block"></canvas>
-          <div id="canvasErrorBanner" class="hidden absolute bottom-2 left-2 right-2 bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-mono p-2 rounded"></div>
-        </div>
-
-        <!-- Live Below-Canvas Status Bar -->
-        <div class="bg-slate-950/90 border-t border-slate-800/90 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="text-slate-400">PEAK ZONE: <strong id="badgePulse" class="text-cyan-300">8.7 ms</strong></span>
-            <span class="text-slate-400">EFFECTIVE G: <strong id="badgeG" class="text-rose-300">1,140 G</strong></span>
-          </div>
-          <span id="badgePainCompare" class="text-amber-300">~11.5× faster than pain perception (100 ms)</span>
-        </div>
-
-        <!-- Playback Controls -->
-        <div class="bg-slate-950/95 border-t border-slate-800 px-4 py-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="playPauseBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-200 text-xs font-mono font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                <span id="playIcon">▶</span> <span id="playText">PLAY</span>
-              </button>
-              <button id="stepBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono transition cursor-pointer">
-                STEP +2%
-              </button>
-              <button id="resetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono transition cursor-pointer">
-                RESET
-              </button>
-              <div class="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5 text-[11px] font-mono">
-                <button type="button" data-speed="0.5" class="speed-btn px-2 py-1 rounded text-slate-400 hover:text-slate-200 cursor-pointer">0.5× (10s)</button>
-                <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 cursor-pointer">1× (8s)</button>
-                <button type="button" data-speed="2" class="speed-btn px-2 py-1 rounded text-slate-400 hover:text-slate-200 cursor-pointer">2× (4s)</button>
-              </div>
-            </div>
-            <div class="font-mono text-xs text-slate-300 flex items-center gap-2 flex-wrap">
-              <span id="slowMoFactorLabel" class="text-[11px] text-amber-300 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30">920× Slow-Mo</span>
-              <span>
-                <span id="scrubberReadout" class="text-cyan-300 font-semibold">0.0 ms</span>
-                <span class="text-slate-500"> / </span>
-                <span id="scrubberMaxLabel">8.7 ms</span>
-              </span>
-            </div>
-          </div>
-
-          <input id="timeScrubber" type="range" min="0" max="1000" step="1" value="0" class="w-full crimson-thumb" />
-
-          <div class="relative mt-2.5 h-5 rounded bg-slate-900 border border-slate-800 overflow-hidden flex items-center">
-            <div id="eventWindowBar" class="h-full bg-cyan-500/25 border-r border-cyan-400 transition-all duration-150" style="width: 15%;"></div>
-            <div class="absolute top-0 bottom-0 left-[66.7%] w-0.5 bg-amber-400/90"></div>
-            <span class="absolute left-2 text-[9px] font-mono text-slate-300 uppercase">0</span>
-            <span class="absolute left-[68%] text-[9px] font-mono text-amber-300 uppercase whitespace-nowrap">
-              Pain Perception (~100–150 ms)
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rounded-xl bg-slate-900/50 border border-slate-800/80 px-4 py-2.5 text-xs text-slate-400">
-        <strong class="text-slate-200">Clinical Note:</strong> In <span class="text-amber-300 font-medium">Acceleration (Flash)</span> mode, an unprotected body launching to hypersonic speed experiences extreme rearward inertia (G-LOC, blood pooling, whiplash) plus intense aerodynamic stagnation heating (<span class="font-mono text-amber-200">T₀ = T(1 + 0.2M²)</span>). In <span class="text-cyan-300 font-medium">Deceleration (Impact)</span> mode, kinetic energy dumps into the stopping distance, causing blunt trauma, skeletal fracture, liquefaction, or plasma dissociation.
-      </div>
-    </section>
-
   </main>
 
-  <script>
-    (function () {
-      'use strict';
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-      // Constants
-      const C_MPS = 299792458;
-      const MPH_TO_MPS = 0.44704;
-      const C_MPH = C_MPS / MPH_TO_MPS;
-      const V_MIN_MPH = 10;
-      const V_MAX_MPH = C_MPH * 0.999999;
-      const G_ACCEL = 9.80665;
-      const J_PER_TON_TNT = 4.184e9;
+    const C_MPS = 299792458, MPH_TO_MPS = 0.44704, C_MPH = C_MPS / MPH_TO_MPS;
+    const V_MIN_MPH = 10, V_MAX_MPH = C_MPH * 0.999999, G_ACCEL = 9.80665;
 
-      // Environment & Suit presets
-      const ALTITUDE_PRESETS = {
-        sea:    { label: 'Sea Level', rho: 1.225,   tempK: 288.15, speedOfSound: 340.3 },
-        cruise: { label: '35k ft',    rho: 0.3796,  tempK: 218.81, speedOfSound: 296.5 },
-        strat:  { label: '100k ft',   rho: 0.0171,  tempK: 226.5,  speedOfSound: 301.7 },
-        vacuum: { label: 'Vacuum',    rho: 0,       tempK: 2.7,    speedOfSound: 0 }
-      };
+    const ALTITUDE_PRESETS = {
+      sea:    { label: 'Sea Level', rho: 1.225,  tempK: 288.15, speedOfSound: 340.3 },
+      cruise: { label: '35k ft',    rho: 0.3796, tempK: 218.81, speedOfSound: 296.5 },
+      strat:  { label: '100k ft',   rho: 0.0171, tempK: 226.5,  speedOfSound: 301.7 },
+      vacuum: { label: 'Vacuum',    rho: 0,      tempK: 2.7,    speedOfSound: 0 }
+    };
 
-      const SUIT_PRESETS = {
-        everyday:  { label: 'Everyday',    tearPsi: 12,   burnF: 350,  isNaked: false },
-        tactical:  { label: 'Flight Suit', tearPsi: 60,   burnF: 850,  isNaked: false },
-        speedster: { label: 'Speedster',   tearPsi: 2500, burnF: 4500, isNaked: false },
-        bare:      { label: 'Bare Model',  tearPsi: 0,    burnF: 130,  isNaked: true }
-      };
+    const SUIT_PRESETS = {
+      everyday:  { label: 'Everyday',    tearPsi: 12,   burnF: 350,  color: 0x3b82f6, isNaked: false },
+      tactical:  { label: 'Flight Suit', tearPsi: 60,   burnF: 850,  color: 0x475569, isNaked: false },
+      speedster: { label: 'Speedster',   tearPsi: 2500, burnF: 4500, color: 0xdc2626, isNaked: false },
+      bare:      { label: 'Bare Model',  tearPsi: 0,    burnF: 130,  color: 0xd6b49e, isNaked: true }
+    };
 
-      // Global state exposed for future 3D mannequin renderer
-      window.aeroState = {
-        mach: 0,
-        dynamicPressurePsi: 0,
-        dynamicPressureKpa: 0,
-        stagnationTempF: 59,
-        stagnationTempC: 15,
-        clothingIntegrity: 1.0,
-        thermalDamage: 0.0,
-        suitKey: 'everyday',
-        altKey: 'sea'
-      };
+    const PRESETS = {
+      rigid10: { mph: 10, autoStop: false, stopM: 0.005 },
+      crash40: { mph: 40, autoStop: true },
+      challenger: { mph: 217, autoStop: true },
+      mach26: { mph: 2000, autoStop: true },
+      mach3: { mph: 2300, autoStop: true },
+      flash10: { mph: 7673, autoStop: true },
+      mach25: { mph: 19182, autoStop: true },
+      rel01: { mph: C_MPH * 0.1, autoStop: true },
+      rel099: { mph: C_MPH * 0.99, autoStop: true }
+    };
 
-      const state = {
-        mode: 'decel', // 'decel' | 'accel'
-        velocityMph: 217,
-        subjectWeightLb: 180,
-        stoppingDistanceM: 0.42,
-        autoStopDist: true,
-        progress: 0.0,
-        playbackSpeed: 1.0,
-        playing: false,
-        altKey: 'sea',
-        suitKey: 'everyday',
-        layers: {
-          muscle: true,
-          skeleton: true,
-          vascular: true,
-          vectors: true
-        }
-      };
+    window.aeroState = {
+      mach: 0, dynamicPressurePsi: 0, dynamicPressureKpa: 0,
+      stagnationTempF: 59, stagnationTempC: 15,
+      clothingIntegrity: 1.0, thermalDamage: 0.0,
+      suitKey: 'everyday', altKey: 'sea'
+    };
 
-      const PRESETS = {
-        rigid10: { mph: 10, autoStop: false, stopM: 0.005 },
-        crash40: { mph: 40, autoStop: true },
-        challenger: { mph: 217, autoStop: true },
-        mach26: { mph: 2000, autoStop: true },
-        flash10: { mph: 7673, autoStop: true },
-        mach25: { mph: 19182, autoStop: true },
-        rel01: { mph: C_MPH * 0.1, autoStop: true },
-        rel05: { mph: C_MPH * 0.5, autoStop: true },
-        rel099: { mph: C_MPH * 0.99, autoStop: true },
-        limit: { mph: C_MPH * 0.999999, autoStop: true }
-      };
+    const state = {
+      mode: 'decel', velocityMph: 217, subjectWeightLb: 180,
+      stoppingDistanceM: 0.38, autoStopDist: true,
+      progress: 0.0, playbackSpeed: 1.0, playing: false,
+      altKey: 'sea', suitKey: 'everyday',
+      layers: { muscle: true, skeleton: true, vascular: true, vectors: true }
+    };
 
-      // Deterministic particles
-      const particles = Array.from({ length: 140 }, (_, i) => ({
-        angle: (Math.PI * 2 * i) / 140 + ((i * 1.618) % 0.4 - 0.2),
-        dist: 0.12 + ((i * 0.67) % 1.0),
-        size: 1.5 + (i % 5) * 1.1,
-        streak: 5 + (i % 6) * 3.2,
-        originY: -120 + ((i * 41) % 240),
-        type: i % 5 === 0 ? 'bone' : i % 3 === 0 ? 'mist' : 'blood'
-      }));
+    const $ = (id) => document.getElementById(id);
 
-      // DOM elements
-      const $ = (id) => document.getElementById(id);
-      const canvas = $('simCanvas');
-      const ctx = canvas.getContext('2d');
-      const container = $('canvasContainer');
-      const errorBanner = $('canvasErrorBanner');
+    // --- THREE.JS SCENE ---
+    const container = $('threeContainer');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020617, 0.06);
 
-      function sliderToMph(pos) {
-        const t = Math.max(0, Math.min(1, Number(pos) / 1000));
-        return V_MIN_MPH * Math.pow(V_MAX_MPH / V_MIN_MPH, t);
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 60);
+    const DEFAULT_CAM_POS = new THREE.Vector3(2.8, 1.55, 3.6); // 3/4 heroic view
+    const DEFAULT_TARGET = new THREE.Vector3(0, 0.95, 0);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(DEFAULT_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.6;
+    controls.maxDistance = 9;
+    controls.update();
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.65));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    keyLight.position.set(4, 6, 4);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x22d3ee, 1.2);
+    rimLight.position.set(-4, 3, -3);
+    scene.add(rimLight);
+    const thermalLight = new THREE.PointLight(0xf97316, 0, 6);
+    thermalLight.position.set(0, 1.3, 1.3);
+    scene.add(thermalLight);
+
+    // Floor Grid
+    const grid = new THREE.GridHelper(14, 28, 0x1e293b, 0x0f172a);
+    scene.add(grid);
+
+    // --- MATERIALS ---
+    const skinMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc9a992, roughness: 0.48, metalness: 0.05,
+      transparent: true, opacity: 0.55, depthWrite: false,
+      emissive: 0x000000, emissiveIntensity: 0
+    });
+    const suitMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3b82f6, roughness: 0.72, metalness: 0.1,
+      transparent: true, opacity: 0.92,
+      emissive: 0x000000, emissiveIntensity: 0
+    });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.1 });
+    const heartMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.5, roughness: 0.35 });
+    const lungMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, transparent: true, opacity: 0.65, roughness: 0.6 });
+
+    // --- ARTICULATED MANNEQUIN RIG ---
+    const rigRoot = new THREE.Group();
+    scene.add(rigRoot);
+
+    const pelvis = new THREE.Group();
+    pelvis.position.set(0, 0.98, 0);
+    rigRoot.add(pelvis);
+
+    const spinePivot = new THREE.Group();
+    pelvis.add(spinePivot);
+
+    // Ken-doll Pelvis
+    const pelvisSkin = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.10, 8, 16), skinMat);
+    pelvisSkin.rotation.z = Math.PI / 2;
+    pelvis.add(pelvisSkin);
+    const pelvisSuit = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.11, 8, 16), suitMat);
+    pelvisSuit.rotation.z = Math.PI / 2;
+    pelvis.add(pelvisSuit);
+    const pelvisBone = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.13), boneMat);
+    pelvis.add(pelvisBone);
+
+    // Torso
+    const torsoSkin = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.34, 10, 20), skinMat);
+    torsoSkin.scale.set(1.08, 1, 0.72);
+    torsoSkin.position.set(0, 0.33, 0);
+    spinePivot.add(torsoSkin);
+
+    const torsoSuit = new THREE.Mesh(new THREE.CapsuleGeometry(0.186, 0.35, 10, 20), suitMat);
+    torsoSuit.scale.set(1.09, 1, 0.74);
+    torsoSuit.position.set(0, 0.33, 0);
+    spinePivot.add(torsoSuit);
+
+    // Ribcage & Spine
+    const skeletonGroup = new THREE.Group();
+    spinePivot.add(skeletonGroup);
+    for (let i = 0; i < 6; i++) {
+      const y = 0.24 + i * 0.055;
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.115 - Math.abs(i - 3) * 0.008, 0.009, 6, 18), boneMat);
+      rib.rotation.x = Math.PI / 2;
+      rib.scale.set(1.15, 0.72, 1);
+      rib.position.set(0, y, 0);
+      skeletonGroup.add(rib);
+    }
+    const spineCol = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.54, 10), boneMat);
+    spineCol.position.set(0, 0.28, -0.055);
+    skeletonGroup.add(spineCol);
+
+    // Organs
+    const organsGroup = new THREE.Group();
+    spinePivot.add(organsGroup);
+    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), heartMat);
+    heart.scale.set(0.9, 1.15, 0.9);
+    heart.position.set(0.035, 0.38, 0.025);
+    organsGroup.add(heart);
+
+    const lungL = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.11, 8, 12), lungMat);
+    lungL.position.set(-0.075, 0.39, 0.01);
+    const lungR = lungL.clone();
+    lungR.position.x = 0.075;
+    organsGroup.add(lungL, lungR);
+
+    // Head & Neck
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.62, 0);
+    spinePivot.add(headPivot);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.064, 0.11, 14), skinMat);
+    neck.position.set(0, 0.05, 0);
+    headPivot.add(neck);
+
+    const headSkin = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 20), skinMat);
+    headSkin.scale.set(0.88, 1.12, 0.95);
+    headSkin.position.set(0, 0.20, 0.01);
+    headPivot.add(headSkin);
+
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 16), boneMat);
+    skull.scale.set(0.85, 1.05, 0.9);
+    skull.position.set(0, 0.20, 0.005);
+    headPivot.add(skull);
+
+    // Helper to build articulated limb (upper + lower + bone + suit)
+    function makeLimb(x, y, parent, lenU, lenL, rU, rL) {
+      const hip = new THREE.Group();
+      hip.position.set(x, y, 0);
+      parent.add(hip);
+
+      const uSkin = new THREE.Mesh(new THREE.CapsuleGeometry(rU, lenU, 8, 14), skinMat);
+      uSkin.position.y = -lenU / 2 - rU * 0.5;
+      hip.add(uSkin);
+
+      const uSuit = new THREE.Mesh(new THREE.CapsuleGeometry(rU + 0.01, lenU, 8, 14), suitMat);
+      uSuit.position.y = uSkin.position.y;
+      hip.add(uSuit);
+
+      const uBone = new THREE.Mesh(new THREE.CylinderGeometry(rU * 0.28, rU * 0.24, lenU, 8), boneMat);
+      uBone.position.y = uSkin.position.y;
+      hip.add(uBone);
+
+      const knee = new THREE.Group();
+      knee.position.y = -lenU - rU * 0.8;
+      hip.add(knee);
+
+      const lSkin = new THREE.Mesh(new THREE.CapsuleGeometry(rL, lenL, 8, 14), skinMat);
+      lSkin.position.y = -lenL / 2 - rL * 0.5;
+      knee.add(lSkin);
+
+      const lSuit = new THREE.Mesh(new THREE.CapsuleGeometry(rL + 0.009, lenL, 8, 14), suitMat);
+      lSuit.position.y = lSkin.position.y;
+      knee.add(lSuit);
+
+      const lBone = new THREE.Mesh(new THREE.CylinderGeometry(rL * 0.28, rL * 0.22, lenL, 8), boneMat);
+      lBone.position.y = lSkin.position.y;
+      knee.add(lBone);
+
+      return { hip, knee, uSkin, lSkin, uSuit, lSuit, uBone, lBone };
+    }
+
+    const armL = makeLimb(-0.245, 0.52, spinePivot, 0.24, 0.22, 0.048, 0.040);
+    const armR = makeLimb(0.245, 0.52, spinePivot, 0.24, 0.22, 0.048, 0.040);
+    const legL = makeLimb(-0.11, -0.05, pelvis, 0.36, 0.36, 0.072, 0.056);
+    const legR = makeLimb(0.11, -0.05, pelvis, 0.36, 0.36, 0.072, 0.056);
+
+    const allSkinMeshes = [pelvisSkin, torsoSkin, neck, headSkin, armL.uSkin, armL.lSkin, armR.uSkin, armR.lSkin, legL.uSkin, legL.lSkin, legR.uSkin, legR.lSkin];
+    const allSuitMeshes = [pelvisSuit, torsoSuit, armL.uSuit, armL.lSuit, armR.uSuit, armR.lSuit, legL.uSuit, legL.lSuit, legR.uSuit, legR.lSuit];
+    const allBoneMeshes = [pelvisBone, skull, armL.uBone, armL.lBone, armR.uBone, armR.lBone, legL.uBone, legL.lBone, legR.uBone, legR.lBone];
+
+    // --- 3D MACH CONE / BOW SHOCK ---
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const machCone = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.4, 32, 1, true), coneMat);
+    machCone.position.set(0, 1.35, 0.6);
+    machCone.rotation.x = Math.PI / 2;
+    scene.add(machCone);
+
+    // --- SHREDDED FABRIC & AIR STREAK PARTICLES ---
+    const P_COUNT = 260;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(P_COUNT * 3);
+    const pVel = new Float32Array(P_COUNT);
+    for (let i = 0; i < P_COUNT; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 1.4;
+      pPos[i * 3 + 1] = 0.2 + Math.random() * 1.7;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 3.0;
+      pVel[i] = 1.5 + Math.random() * 3.5;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.045, transparent: true, opacity: 0.0, depthWrite: false });
+    const shredParticles = new THREE.Points(pGeo, pMat);
+    scene.add(shredParticles);
+
+    // --- PHYSICS HELPERS ---
+    function sliderToMph(pos) { return V_MIN_MPH * Math.pow(V_MAX_MPH / V_MIN_MPH, Math.max(0, Math.min(1, pos / 1000))); }
+    function mphToSlider(mph) { return (Math.log(Math.max(V_MIN_MPH, Math.min(V_MAX_MPH, mph)) / V_MIN_MPH) / Math.log(V_MAX_MPH / V_MIN_MPH)) * 1000; }
+    function sliderToDist(pos) { return 0.005 * Math.pow(10 / 0.005, Math.max(0, Math.min(1, pos / 1000))); }
+    function distToSlider(d) { return (Math.log(Math.max(0.005, Math.min(10, d)) / 0.005) / Math.log(10 / 0.005)) * 1000; }
+    function getPlaybackDurationSec() { return state.playbackSpeed <= 0.5 ? 10 : state.playbackSpeed >= 2 ? 4 : 8; }
+
+    function formatSci(val, unit = '') {
+      if (!isFinite(val)) return '∞';
+      const u = unit ? ' ' + unit : '';
+      if (val === 0) return '0' + u;
+      if (Math.abs(val) >= 0.01 && Math.abs(val) < 1e6) return (Math.abs(val) >= 100 ? Math.round(val).toLocaleString() : val.toPrecision(3)) + u;
+      const e = Math.floor(Math.log10(Math.abs(val)));
+      return (val / Math.pow(10, e)).toFixed(2) + 'e' + e + u;
+    }
+    function formatTime(sec) {
+      if (sec >= 1) return sec.toFixed(2) + ' s';
+      if (sec >= 1e-3) return (sec * 1e3).toFixed(1) + ' ms';
+      if (sec >= 1e-6) return (sec * 1e6).toFixed(1) + ' µs';
+      return (sec * 1e9).toFixed(1) + ' ns';
+    }
+
+    function computeAutoDistance(mph, beta, mode) {
+      if (mode === 'accel') return beta >= 0.01 ? { distM: 1.0, label: '1-step relativistic' } : mph >= 1000 ? { distM: 1.2, label: 'Supersonic stride' } : { distM: 1.0, label: '1 m sprint launch' };
+      if (beta >= 0.01) return { distM: 0.30, label: 'Relativistic plasma' };
+      if (mph >= 1000) return { distM: 1.0, label: 'Hydro shock zone' };
+      if (mph >= 300) return { distM: 0.55, label: 'Liquefaction crush' };
+      return mph >= 50 ? { distM: 0.38, label: 'Cabin / torso crush' } : { distM: 0.08, label: 'Rigid impact' };
+    }
+
+    function updateTelemetry() {
+      const beta = Math.min(0.999999, (state.velocityMph * MPH_TO_MPS) / C_MPS);
+      if (state.autoStopDist) {
+        const auto = computeAutoDistance(state.velocityMph, beta, state.mode);
+        state.stoppingDistanceM = auto.distM;
+        $('stopDistSlider').value = Math.round(distToSlider(auto.distM));
+        $('stopDistModeNote').textContent = auto.label;
+      } else {
+        $('stopDistModeNote').textContent = 'Manual';
       }
 
-      function mphToSlider(mph) {
-        const v = Math.max(V_MIN_MPH, Math.min(V_MAX_MPH, Number(mph) || V_MIN_MPH));
-        return (Math.log(v / V_MIN_MPH) / Math.log(V_MAX_MPH / V_MIN_MPH)) * 1000;
+      const env = ALTITUDE_PRESETS[state.altKey];
+      const suit = SUIT_PRESETS[state.suitKey];
+      const mKg = Math.max(0.5, state.subjectWeightLb * 0.45359237);
+      const vMps = Math.min(C_MPS * 0.999999, Math.max(0.1, state.velocityMph * MPH_TO_MPS));
+      const gamma = 1 / Math.sqrt(Math.max(1e-12, 1 - beta * beta));
+      const mach = env.speedOfSound > 0 ? vMps / env.speedOfSound : 0;
+      const dM = Math.max(0.001, state.stoppingDistanceM);
+      const ekJ = (gamma - 1) * mKg * C_MPS * C_MPS;
+      const effectiveG = (ekJ / dM) / (mKg * G_ACCEL);
+      const durationSec = (2 * dM) / vMps;
+
+      // Aero
+      const qPa = env.rho > 0 ? 0.5 * env.rho * vMps * vMps : 0;
+      const qKpa = qPa / 1000;
+      const qPsi = qPa * 0.0001450377;
+      const T0K = env.rho > 0 ? env.tempK * (1 + 0.2 * mach * mach) : env.tempK;
+      const T0C = T0K - 273.15;
+      const T0F = T0C * 9 / 5 + 32;
+      const clothingIntegrity = suit.isNaked ? 0 : Math.max(0, Math.min(1, 1 - qPsi / suit.tearPsi));
+      const thermalDamage = env.rho === 0 ? 0 : Math.max(0, Math.min(1, (T0F - 130) / Math.max(100, suit.burnF - 130)));
+
+      window.aeroState = { mach, dynamicPressurePsi: qPsi, dynamicPressureKpa: qKpa, stagnationTempF: T0F, stagnationTempC: T0C, clothingIntegrity, thermalDamage, suitKey: state.suitKey, altKey: state.altKey };
+
+      // UI Sync
+      const isAccel = state.mode === 'accel';
+      $('headerModePill').textContent = isAccel ? 'FLASH LAUNCH' : 'IMPACT';
+      $('headerModePill').className = isAccel ? 'text-amber-300 font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30' : 'text-cyan-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30';
+      $('hudPoseBadge').textContent = isAccel ? 'POSE: RUNNING LAUNCH' : 'POSE: BRACED IMPACT';
+      $('distLabel').textContent = isAccel ? 'Launch Distance (d)' : 'Stopping Distance (d)';
+      $('stopDistVal').textContent = `${dM.toFixed(dM < 0.05 ? 3 : 2)} m (${(dM * 3.28084).toFixed(2)} ft)`;
+      $('betaReadout').textContent = `β = ${beta.toFixed(beta >= 0.01 ? 4 : 6)}c`;
+      $('machReadout').textContent = state.altKey === 'vacuum' ? 'N/A' : (mach >= 1000 ? formatSci(mach) + ' M' : mach.toFixed(2) + ' M');
+      $('mpsReadout').textContent = vMps >= 1e5 ? formatSci(vMps) : Math.round(vMps).toLocaleString();
+      const gTxt = gamma >= 100 ? gamma.toFixed(1) : gamma.toFixed(4);
+      $('gammaReadout').textContent = gTxt;
+      $('headerGammaBadge').textContent = 'γ = ' + gTxt;
+      $('weightKgDisplay').textContent = mKg.toFixed(1) + ' kg';
+      $('headerSubjectBadge').textContent = `${Math.round(state.subjectWeightLb)} lb / ${mKg.toFixed(1)} kg`;
+
+      $('aero-summary-badge').textContent = `${env.label} · ${suit.label}`;
+      $('aero-q-psi').textContent = qPsi >= 1000 ? formatSci(qPsi, 'psi') : `${qPsi.toFixed(1)} psi`;
+      $('aero-q-kpa').textContent = `${qKpa >= 1000 ? formatSci(qKpa, 'kPa') : qKpa.toFixed(1) + ' kPa'}`;
+      $('aero-temp-f').textContent = Math.abs(T0F) >= 1e6 ? formatSci(T0F, '°F') : `${Math.round(T0F).toLocaleString()} °F`;
+      $('aero-temp-c').textContent = Math.abs(T0C) >= 1e6 ? formatSci(T0C, '°C') : `${Math.round(T0C).toLocaleString()} °C`;
+
+      $('telGForce').textContent = formatSci(effectiveG, 'G');
+      $('telEnergyJ').textContent = formatSci(ekJ, 'J');
+      $('badgePulse').textContent = formatTime(durationSec);
+      $('badgeG').textContent = formatSci(effectiveG, 'G');
+      $('badgeSuit').textContent = suit.isNaked ? 'BARE' : `${Math.round(clothingIntegrity * 100)}%`;
+      $('scrubberReadout').textContent = formatTime(state.progress * durationSec);
+      $('scrubberMaxLabel').textContent = formatTime(durationSec);
+
+      const ratio = 0.1 / Math.max(1e-18, durationSec);
+      $('badgePainCompare').textContent = ratio >= 1 ? `~${ratio >= 1000 ? formatSci(ratio) : ratio.toFixed(1)}× faster than pain (100 ms)` : `${(1/ratio).toFixed(1)}× longer than pain`;
+
+      const stBox = $('aero-status-box');
+      if (env.rho === 0) {
+        stBox.textContent = 'Vacuum: Zero drag, shear, or thermal heating.';
+        stBox.className = 'bg-slate-950/80 border border-slate-700 rounded p-2 text-[10px] font-mono text-slate-300';
+      } else if (qPsi > 90) {
+        stBox.textContent = `Severe Shear (${Math.round(qPsi)} psi): ${suit.isNaked ? 'Tissue stripping & joint failure.' : 'Suit shredded — exposed mannequin scorched.'}`;
+        stBox.className = 'bg-red-950/50 border border-red-500/70 rounded p-2 text-[10px] font-mono text-red-300';
+      } else if (!suit.isNaked && qPsi >= suit.tearPsi) {
+        stBox.textContent = `${suit.label} Failed (>${suit.tearPsi} psi): Clothes ripped off at launch.`;
+        stBox.className = 'bg-amber-950/50 border border-amber-500/70 rounded p-2 text-[10px] font-mono text-amber-300';
+      } else if (T0F >= suit.burnF) {
+        stBox.textContent = `Thermal Failure (${Math.round(T0F).toLocaleString()} °F): Severe charring / plasma.`;
+        stBox.className = 'bg-orange-950/50 border border-orange-500/70 rounded p-2 text-[10px] font-mono text-orange-300';
+      } else {
+        stBox.textContent = `Intact — ${suit.label} holding under current airflow.`;
+        stBox.className = 'bg-slate-950/80 border border-emerald-500/40 rounded p-2 text-[10px] font-mono text-emerald-300';
       }
 
-      function sliderToDist(pos) {
-        const t = Math.max(0, Math.min(1, Number(pos) / 1000));
-        return 0.005 * Math.pow(10 / 0.005, t);
-      }
-
-      function distToSlider(d) {
-        const clamped = Math.max(0.005, Math.min(10, Number(d) || 0.5));
-        return (Math.log(clamped / 0.005) / Math.log(10 / 0.005)) * 1000;
-      }
-
-      function computeAutoDistance(mph, beta, mode) {
-        if (mode === 'accel') {
-          if (beta >= 0.01) return { distM: 1.0, label: '1-step relativistic launch' };
-          if (mph >= 10000) return { distM: 2.0, label: 'Hypersonic launch stride' };
-          if (mph >= 1000) return { distM: 1.2, label: 'Supersonic stride' };
-          return { distM: 1.0, label: '1-meter sprint launch' };
-        }
-        if (beta >= 0.01) return { distM: 0.30, label: 'Relativistic plasma scale' };
-        if (mph >= 10000) return { distM: 1.5, label: 'Plasma dissociation zone' };
-        if (mph >= 1000) return { distM: 1.0, label: 'Hydrodynamic shock zone' };
-        if (mph >= 300) return { distM: 0.55, label: 'Liquefaction crush zone' };
-        if (mph >= 50) return { distM: 0.38, label: 'Cabin / torso crush' };
-        return { distM: 0.08, label: 'Low-speed rigid impact' };
-      }
-
-      function getPlaybackDurationSec() {
-        if (state.playbackSpeed <= 0.5) return 10.0;
-        if (state.playbackSpeed >= 2.0) return 4.0;
-        return 8.0;
-      }
-
-      function formatTimeScale(sec) {
-        if (!isFinite(sec) || sec <= 0) return '0 ps';
-        if (sec >= 1) return sec.toFixed(2) + ' s';
-        const ms = sec * 1e3;
-        if (ms >= 1) return (ms >= 100 ? ms.toFixed(0) : ms.toFixed(1)) + ' ms';
-        const us = sec * 1e6;
-        if (us >= 1) return (us >= 100 ? us.toFixed(0) : us.toFixed(1)) + ' µs';
-        const ns = sec * 1e9;
-        if (ns >= 1) return (ns >= 100 ? ns.toFixed(0) : ns.toFixed(1)) + ' ns';
-        return (sec * 1e12).toFixed(1) + ' ps';
-      }
-
-      function formatSci(val, unit) {
-        if (!isFinite(val)) return '∞';
-        const u = unit ? ' ' + unit : '';
-        if (val === 0) return '0' + u;
-        if (Math.abs(val) >= 0.01 && Math.abs(val) < 1e6) {
-          return (Math.abs(val) >= 100 ? Math.round(val).toLocaleString() : val.toPrecision(3)) + u;
-        }
-        const exp = Math.floor(Math.log10(Math.abs(val)));
-        const mant = val / Math.pow(10, exp);
-        return mant.toFixed(2) + ' × 10^' + exp + u;
-      }
-
-      function formatSlowMoFactor(physicalSec) {
-        const factor = getPlaybackDurationSec() / Math.max(1e-18, physicalSec);
-        if (factor < 1.5) return factor.toFixed(1) + '× Speed';
-        if (factor < 1e6) return Math.round(factor).toLocaleString() + '× Slow-Mo';
-        const exp = Math.floor(Math.log10(factor));
-        const mant = factor / Math.pow(10, exp);
-        return mant.toFixed(1) + '×10^' + exp + '× Slow-Mo';
-      }
-
-      function getRegime(mph, beta, mode) {
-        const prefix = mode === 'accel' ? 'FLASH LAUNCH: ' : 'IMPACT: ';
-        if (beta >= 0.01) {
-          return {
-            title: prefix + 'RELATIVISTIC PLASMA / RADIATION',
-            short: 'RELATIVISTIC',
-            color: '#a78bfa',
-            badge: 'bg-violet-500/20 text-violet-300 border-violet-500/40',
-            note: mode === 'accel'
-              ? 'Air molecules cannot move aside—nuclear fusion and Cherenkov radiation ignite directly ahead of the body.'
-              : 'Lorentz contraction alters geometry; impact triggers Cherenkov/gamma radiation and atomic dissociation.'
-          };
-        }
-        if (mph >= 10000) {
-          return {
-            title: prefix + 'VAPORIZATION / PLASMA FRONT',
-            short: 'PLASMA',
-            color: '#f43f5e',
-            badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-            note: mode === 'accel'
-              ? 'Extreme stagnation heating turns leading-edge air and outer tissue into incandescent plasma.'
-              : 'Instant compression flash vaporizes matter into glowing ionized plasma.'
-          };
-        }
-        if (mph >= 1000) {
-          return {
-            title: prefix + 'SUPERSONIC SHOCK & SHEAR',
-            short: 'HYDRO SHOCK',
-            color: '#fb7185',
-            badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
-            note: mode === 'accel'
-              ? 'Sonic boom shockwave and severe G-load pool blood away from the brain, tearing connective tissue.'
-              : 'Shockwave travels faster than tissue cohesion; matter behaves as a supersonic fluid spray.'
-          };
-        }
-        if (mph >= 300) {
-          return {
-            title: prefix + 'TISSUE LIQUEFACTION',
-            short: 'LIQUEFACTION',
-            color: '#f97316',
-            badge: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-            note: 'Shear forces overcome bone matrices and connective tissue; anatomy loses structural cohesion.'
-          };
-        }
-        if (mph >= 50) {
-          return {
-            title: prefix + (mode === 'accel' ? 'WHIPLASH & G-LOC' : 'STRUCTURAL COLLAPSE'),
-            short: mode === 'accel' ? 'G-LOC / SHEAR' : 'COLLAPSE',
-            color: '#fbbf24',
-            badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-            note: mode === 'accel'
-              ? 'Rapid launch snaps the cervical spine rearward, drains blood from the skull (blackout), and ruptures vessels.'
-              : 'Extensive skeletal fractures, internal organ rupture, and severe compressive trauma.'
-          };
-        }
-        return {
-          title: prefix + 'BLUNT TRAUMA / STRAIN',
-          short: 'BLUNT STRAIN',
-          color: '#34d399',
-          badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
-          note: 'Rigid-body model valid. Manageable strain at longer distances; concussion/bruising if distance is tiny.'
-        };
-      }
-
-      function computePhysics() {
-        const mKg = Math.max(0.5, state.subjectWeightLb * 0.45359237);
-        const vMps = Math.min(C_MPS * 0.999999, Math.max(0.1, state.velocityMph * MPH_TO_MPS));
-        const beta = vMps / C_MPS;
-        const gamma = 1 / Math.sqrt(Math.max(1e-12, 1 - beta * beta));
-        const env = ALTITUDE_PRESETS[state.altKey];
-        const mach = env.speedOfSound > 0 ? vMps / env.speedOfSound : 0;
-        const dM = Math.max(0.001, state.stoppingDistanceM);
-
-        const ekJ = (gamma - 1) * mKg * C_MPS * C_MPS;
-        const tntTons = ekJ / J_PER_TON_TNT;
-        const avgForceN = ekJ / dM;
-        const effectiveG = avgForceN / (mKg * G_ACCEL);
-        const peakForceLb = avgForceN / 4.4482216;
-        const peakForceTons = peakForceLb / 2000;
-        const durationSec = (2 * dM) / vMps;
-
-        const stagK = env.rho > 0 ? env.tempK * (1 + 0.2 * mach * mach) : env.tempK;
-        const stagF = (stagK - 273.15) * 9 / 5 + 32;
-
-        return {
-          mKg, vMps, beta, gamma, mach, dM,
-          ekJ, tntTons, avgForceN, effectiveG, peakForceLb, peakForceTons,
-          durationSec, stagK, stagF,
-          regime: getRegime(state.velocityMph, beta, state.mode)
-        };
-      }
-
-      function updateAeroTelemetry(velocityMs) {
-        const env = ALTITUDE_PRESETS[state.altKey];
-        const suit = SUIT_PRESETS[state.suitKey];
-        const gammaAir = 1.4;
-
-        let qPa = 0;
-        let mach = 0;
-        let T0K = env.tempK;
-
-        if (env.rho > 0 && env.speedOfSound > 0) {
-          mach = Math.abs(velocityMs) / env.speedOfSound;
-          qPa = 0.5 * env.rho * velocityMs * velocityMs;
-          T0K = env.tempK * (1 + ((gammaAir - 1) / 2) * mach * mach);
-        }
-
-        const qKpa = qPa / 1000;
-        const qPsi = qPa * 0.0001450377;
-        const T0C = T0K - 273.15;
-        const T0F = (T0C * 9 / 5) + 32;
-
-        let clothingIntegrity = 1.0;
-        if (!suit.isNaked && suit.tearPsi > 0) {
-          clothingIntegrity = Math.max(0, Math.min(1, 1 - (qPsi / suit.tearPsi)));
-        } else if (suit.isNaked) {
-          clothingIntegrity = 0;
-        }
-
-        const thermalDamage = Math.max(0, Math.min(1, (T0F - 130) / Math.max(100, suit.burnF - 130)));
-
-        window.aeroState = {
-          mach,
-          dynamicPressurePsi: qPsi,
-          dynamicPressureKpa: qKpa,
-          stagnationTempF: T0F,
-          stagnationTempC: T0C,
-          clothingIntegrity,
-          thermalDamage,
-          suitKey: state.suitKey,
-          altKey: state.altKey
-        };
-
-        $('aero-summary-badge').textContent = `${env.label} · ${suit.label}`;
-        $('aero-q-psi').textContent = qPsi >= 1000 ? formatSci(qPsi, 'psi') : `${qPsi.toFixed(1)} psi`;
-        $('aero-q-kpa').textContent = `${qKpa >= 1000 ? formatSci(qKpa, 'kPa') : qKpa.toFixed(1) + ' kPa'} · Mach ${mach >= 1000 ? formatSci(mach) : mach.toFixed(2)}`;
-        $('aero-temp-f').textContent = `${Math.abs(T0F) >= 1e6 ? formatSci(T0F, '°F') : Math.round(T0F).toLocaleString() + ' °F'}`;
-        $('aero-temp-c').textContent = `${Math.abs(T0C) >= 1e6 ? formatSci(T0C, '°C') : Math.round(T0C).toLocaleString() + ' °C'} · ${env.rho === 0 ? 'No Air' : 'Stagnation'}`;
-
-        const statusEl = $('aero-status-box');
-        if (env.rho === 0) {
-          statusEl.textContent = 'Vacuum: Zero aerodynamic drag, shear, or compression heating.';
-          statusEl.className = 'bg-slate-950/80 border border-slate-700 rounded-lg p-2.5 text-[11px] font-mono text-slate-300 leading-relaxed';
-        } else if (qPsi > 90) {
-          statusEl.textContent = `Severe Supersonic Shear (${qPsi >= 1000 ? formatSci(qPsi) : qPsi.toFixed(0)} psi): ${suit.isNaked ? 'Exposed tissue stripping & joint failure.' : 'Gear shredded instantly; catastrophic wind blast.'}`;
-          statusEl.className = 'bg-red-950/50 border border-red-500/70 rounded-lg p-2.5 text-[11px] font-mono text-red-300 leading-relaxed';
-        } else if (!suit.isNaked && qPsi >= suit.tearPsi) {
-          statusEl.textContent = `${suit.label} Failed: Aerodynamic pressure exceeded ${suit.tearPsi} psi tear threshold — clothes ripped off.`;
-          statusEl.className = 'bg-amber-950/50 border border-amber-500/70 rounded-lg p-2.5 text-[11px] font-mono text-amber-300 leading-relaxed';
-        } else if (T0F >= suit.burnF) {
-          statusEl.textContent = `Thermal Failure (${Math.round(T0F).toLocaleString()} °F): Surface scorching / severe burns.`;
-          statusEl.className = 'bg-orange-950/50 border border-orange-500/70 rounded-lg p-2.5 text-[11px] font-mono text-orange-300 leading-relaxed';
-        } else {
-          statusEl.textContent = `Intact — ${suit.label} holding under current airflow.`;
-          statusEl.className = 'bg-slate-950/80 border border-emerald-500/40 rounded-lg p-2.5 text-[11px] font-mono text-emerald-300 leading-relaxed';
-        }
-      }
-
-      function updateTelemetry() {
-        const beta = Math.min(0.999999, (state.velocityMph * MPH_TO_MPS) / C_MPS);
-        if (state.autoStopDist) {
-          const auto = computeAutoDistance(state.velocityMph, beta, state.mode);
-          state.stoppingDistanceM = auto.distM;
-          $('stopDistSlider').value = Math.round(distToSlider(auto.distM));
-          $('stopDistModeNote').textContent = auto.label;
-          $('stopDistAutoBadge').textContent = 'AUTO';
-          $('stopDistAutoBadge').className = 'text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        } else {
-          $('stopDistModeNote').textContent = 'Manual override';
-          $('stopDistAutoBadge').textContent = 'MANUAL';
-          $('stopDistAutoBadge').className = 'text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        }
-
-        const p = computePhysics();
-        const isAccel = state.mode === 'accel';
-
-        // Update Aero & Suit telemetry
-        updateAeroTelemetry(p.vMps);
-
-        $('headerModePill').textContent = isAccel ? 'FLASH LAUNCH' : 'IMPACT';
-        $('headerModePill').className = isAccel
-          ? 'text-amber-300 font-mono text-xs px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30'
-          : 'text-cyan-400 font-mono text-xs px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30';
-        $('distLabel').textContent = isAccel ? 'Launch / Accel Distance (d)' : 'Stopping Distance (d)';
-
-        const dFt = p.dM * 3.28084;
-        $('stopDistVal').textContent = p.dM < 0.05
-          ? (p.dM * 1000).toFixed(1) + ' mm (' + dFt.toFixed(2) + ' ft)'
-          : p.dM.toFixed(2) + ' m (' + dFt.toFixed(2) + ' ft)';
-
-        $('betaReadout').textContent = 'β = ' + p.beta.toFixed(p.beta >= 0.01 ? 4 : 6) + 'c';
-        $('machReadout').textContent = state.altKey === 'vacuum' ? 'N/A' : (p.mach >= 1000 ? formatSci(p.mach) + ' M' : p.mach.toFixed(2) + ' M');
-        $('mpsReadout').textContent = p.vMps >= 1e5 ? formatSci(p.vMps) : Math.round(p.vMps).toLocaleString();
-        const gTxt = p.gamma >= 100 ? p.gamma.toFixed(1) : p.gamma.toFixed(4);
-        $('gammaReadout').textContent = gTxt;
-        $('headerGammaBadge').textContent = 'γ = ' + gTxt;
-        $('weightKgDisplay').textContent = p.mKg.toFixed(1) + ' kg';
-        $('headerSubjectBadge').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>' + Math.round(state.subjectWeightLb).toLocaleString() + ' lb / ' + p.mKg.toFixed(1) + ' kg';
-        $('headerSlowMoBadge').textContent = 'AUTO: ' + getPlaybackDurationSec().toFixed(1) + 's';
-
-        $('regimeBadge').textContent = p.regime.short;
-        $('regimeBadge').className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ' + p.regime.badge;
-        $('hudRegimeTitle').textContent = p.regime.title;
-        $('hudRegimeTitle').style.color = p.regime.color;
-
-        if (p.beta >= 0.01) {
-          $('hudContractionLabel').classList.remove('hidden');
-          $('hudContractionLabel').textContent = 'Lorentz: ' + ((1 / p.gamma) * 100).toFixed(1) + '%';
-        } else {
-          $('hudContractionLabel').classList.add('hidden');
-        }
-
-        const gStr = formatSci(p.effectiveG, 'G');
-        const durStr = formatTimeScale(p.durationSec);
-        $('telGForce').textContent = gStr;
-        $('telDuration').textContent = 'Δt: ' + durStr;
-        $('telForce').textContent = formatSci(p.peakForceLb, 'lb');
-        $('telForceAlt').textContent = formatSci(p.peakForceTons, 'tons') + ' · ' + formatSci(p.avgForceN / 1e3, 'kN');
-        $('telEnergyJ').textContent = formatSci(p.ekJ, 'J');
-        $('telTnt').textContent = formatSci(p.tntTons, 'tons TNT');
-        $('telLimitNote').textContent = p.regime.note;
-
-        if (isAccel && state.altKey !== 'vacuum') {
-          $('aeroTempCard').classList.remove('hidden');
-          $('telAeroTemp').textContent = formatSci(p.stagF, '°F') + ' (' + formatSci(p.stagK, 'K') + ')';
-          if (p.mach >= 10) $('telAeroNote').textContent = 'Hypersonic plasma sheath — instant ignition of air & skin';
-          else if (p.mach >= 3) $('telAeroNote').textContent = 'Extreme skin burns & thermal charring';
-          else if (p.mach >= 1) $('telAeroNote').textContent = 'Supersonic friction — severe heat buildup';
-          else $('telAeroNote').textContent = 'Subsonic airflow — minimal thermal heating';
-        } else {
-          $('aeroTempCard').classList.add('hidden');
-        }
-
-        $('badgePulse').textContent = durStr;
-        $('badgeG').textContent = gStr;
-        const ratio = 0.1 / Math.max(1e-18, p.durationSec);
-        $('badgePainCompare').textContent = ratio >= 1
-          ? '~' + (ratio >= 1000 ? formatSci(ratio) : ratio.toFixed(1)) + '× faster than pain perception (100 ms)'
-          : '~' + (1 / ratio).toFixed(1) + '× longer than pain perception (100 ms)';
-
-        $('slowMoFactorLabel').textContent = formatSlowMoFactor(p.durationSec);
-        $('scrubberReadout').textContent = formatTimeScale(state.progress * p.durationSec);
-        $('scrubberMaxLabel').textContent = durStr;
-        $('eventWindowBar').style.width = Math.max(2, Math.min(100, (p.durationSec / 0.15) * 100)) + '%';
-      }
-
-      function drawArrow(x1, y1, x2, y2, color, width) {
-        const angle = Math.atan2(y2 - y1, x2 - x1);
-        const head = 8;
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = width || 2.2;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
-        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function traceHumanSilhouette(c) {
-        c.beginPath();
-        c.moveTo(0, -170);
-        c.bezierCurveTo(18, -170, 25, -156, 24, -138);
-        c.bezierCurveTo(23, -124, 16, -114, 11, -110);
-        c.lineTo(12, -96);
-        c.bezierCurveTo(24, -90, 46, -86, 58, -76);
-        c.bezierCurveTo(70, -68, 72, -48, 68, -30);
-        c.bezierCurveTo(66, -14, 70, 4, 72, 20);
-        c.bezierCurveTo(74, 34, 72, 44, 66, 46);
-        c.bezierCurveTo(60, 48, 55, 40, 54, 26);
-        c.bezierCurveTo(52, 4, 48, -18, 44, -40);
-        c.bezierCurveTo(42, -20, 38, 0, 35, 18);
-        c.bezierCurveTo(37, 30, 42, 40, 40, 56);
-        c.bezierCurveTo(38, 82, 35, 102, 32, 120);
-        c.bezierCurveTo(34, 140, 30, 162, 26, 178);
-        c.bezierCurveTo(30, 185, 34, 189, 32, 194);
-        c.bezierCurveTo(28, 198, 15, 196, 14, 190);
-        c.bezierCurveTo(14, 175, 15, 152, 14, 126);
-        c.bezierCurveTo(13, 98, 11, 72, 6, 54);
-        c.quadraticCurveTo(0, 50, -6, 54);
-        c.bezierCurveTo(-11, 72, -13, 98, -14, 126);
-        c.bezierCurveTo(-15, 152, -14, 175, -14, 190);
-        c.bezierCurveTo(-15, 196, -28, 198, -32, 194);
-        c.bezierCurveTo(-34, 189, -30, 185, -26, 178);
-        c.bezierCurveTo(-30, 162, -34, 140, -32, 120);
-        c.bezierCurveTo(-35, 102, -38, 82, -40, 56);
-        c.bezierCurveTo(-42, 40, -37, 30, -35, 18);
-        c.bezierCurveTo(-38, 0, -42, -20, -44, -40);
-        c.bezierCurveTo(-48, -18, -52, 4, -54, 26);
-        c.bezierCurveTo(-55, 40, -60, 48, -66, 46);
-        c.bezierCurveTo(-72, 44, -74, 34, -72, 20);
-        c.bezierCurveTo(-70, 4, -66, -14, -68, -30);
-        c.bezierCurveTo(-72, -48, -70, -68, -58, -76);
-        c.bezierCurveTo(-46, -86, -24, -90, -12, -96);
-        c.lineTo(-11, -110);
-        c.bezierCurveTo(-16, -114, -23, -124, -24, -138);
-        c.bezierCurveTo(-25, -156, -18, -170, 0, -170);
-        c.closePath();
-      }
-
-      function render() {
-        try {
-          errorBanner.classList.add('hidden');
-          const w = Math.max(300, container.clientWidth || 320);
-          const h = Math.max(340, container.clientHeight || 360);
-          ctx.clearRect(0, 0, w, h);
-
-          const cx = w * 0.5;
-          const cy = h * 0.52;
-          const scale = Math.max(0.55, Math.min(w / 440, h / 440, 1.12));
-
-          const p = computePhysics();
-          const isAccel = state.mode === 'accel';
-          const impulse = Math.sin(state.progress * Math.PI);
-          const speedNorm = Math.max(0, Math.min(1, mphToSlider(state.velocityMph) / 1000));
-          const isRelativistic = p.beta >= 0.01;
-          const isPlasma = state.velocityMph >= 10000;
-          const isHydro = state.velocityMph >= 1000;
-          const isLiquefy = state.velocityMph >= 300;
-          const isCollapse = state.velocityMph >= 50;
-
-          const lorentzY = isRelativistic ? Math.max(0.22, 1 / p.gamma) : 1.0;
-          const comp = Math.min(1, speedNorm * 1.15) * impulse;
-          const shakeX = comp > 0.12 ? Math.sin(state.progress * 95) * comp * 7 : 0;
-          const skewY = isAccel ? comp * -0.18 : 0;
-          const squashY = isAccel
-            ? (1 + comp * 0.14) * (0.55 + 0.45 * lorentzY)
-            : (1 - comp * 0.22) * (0.5 + 0.5 * lorentzY);
-          const squashX = isAccel
-            ? 1 - comp * 0.08
-            : 1 + comp * (isLiquefy ? 0.30 : 0.12);
-
-          const fracture = isCollapse ? Math.min(1, (state.velocityMph - 50) / 300) * impulse : 0;
-          const liquefy = isLiquefy ? Math.min(1, (state.velocityMph - 300) / 1500) * impulse : 0;
-          const bloodLevel = Math.min(1, Math.max(fracture * 0.85, liquefy * 1.15));
-
-          // Reticle
-          ctx.save();
-          ctx.strokeStyle = isAccel ? 'rgba(245, 158, 11, 0.32)' : isRelativistic ? 'rgba(139, 92, 246, 0.35)' : 'rgba(51, 65, 85, 0.45)';
-          ctx.lineWidth = 1;
-          ctx.setLineDash([4, 6]);
-          ctx.beginPath();
-          ctx.arc(cx, cy, 170 * scale, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
-
-          // Flash / Relativistic / Plasma glow
-          if ((isRelativistic || isPlasma) && state.progress > 0.08) {
-            const flash = Math.sin(Math.min(1, (state.progress - 0.08) / 0.92) * Math.PI);
-            const rOuter = Math.max(10, 230 * scale * (0.45 + 0.55 * flash));
-            const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rOuter);
-            if (isRelativistic) {
-              grad.addColorStop(0, 'rgba(255,255,255,' + (0.9 * flash).toFixed(3) + ')');
-              grad.addColorStop(0.28, 'rgba(125,211,252,' + (0.65 * flash).toFixed(3) + ')');
-              grad.addColorStop(0.6, 'rgba(139,92,246,' + (0.38 * flash).toFixed(3) + ')');
-              grad.addColorStop(1, 'rgba(2,6,23,0)');
-            } else {
-              grad.addColorStop(0, 'rgba(255,255,255,' + (0.85 * flash).toFixed(3) + ')');
-              grad.addColorStop(0.35, 'rgba(251,146,60,' + (0.62 * flash).toFixed(3) + ')');
-              grad.addColorStop(0.7, 'rgba(220,38,38,' + (0.3 * flash).toFixed(3) + ')');
-              grad.addColorStop(1, 'rgba(2,6,23,0)');
-            }
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Trailing Mach / Shock Cone (hidden in vacuum)
-          if (state.layers.vectors && state.altKey !== 'vacuum' && (isHydro || isPlasma || isRelativistic) && state.progress > 0.04) {
-            ctx.save();
-            ctx.strokeStyle = isAccel
-              ? 'rgba(251, 191, 36, 0.8)'
-              : isRelativistic
-                ? 'rgba(196, 181, 253, 0.82)'
-                : 'rgba(103, 232, 249, 0.6)';
-            ctx.lineWidth = isRelativistic ? 3 : 2;
-            const span = (115 + impulse * 60) * scale;
-            const apexY = isAccel ? cy - 175 * scale : cy - (130 * lorentzY + 25) * scale;
-            const tailY = isAccel ? cy + 165 * scale : apexY - 70 * scale;
-            ctx.beginPath();
-            ctx.moveTo(cx - span, tailY);
-            ctx.lineTo(cx, apexY);
-            ctx.lineTo(cx + span, tailY);
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // Human figure
-          ctx.save();
-          ctx.translate(cx + shakeX, cy);
-          ctx.transform(squashX * scale, skewY, 0, squashY * scale, 0, 0);
-          ctx.globalAlpha = Math.max(0.18, 1 - (isPlasma ? 0.65 * impulse : liquefy * 0.62));
-
-          if (state.layers.muscle) {
-            const tissueGrad = ctx.createLinearGradient(0, -170, 0, 196);
-            if (isAccel) {
-              const pool = Math.min(1, comp * 1.1 + bloodLevel * 0.4);
-              tissueGrad.addColorStop(0, 'rgba(148, 163, 184, ' + (0.28 - pool * 0.08).toFixed(3) + ')');
-              tissueGrad.addColorStop(0.55, 'rgba(' + Math.round(90 + pool * 110) + ', 50, 70, 0.28)');
-              tissueGrad.addColorStop(1, 'rgba(185, 28, 28, ' + (0.26 + pool * 0.35).toFixed(3) + ')');
-            } else {
-              tissueGrad.addColorStop(0, 'rgba(' + Math.round(56 + bloodLevel * 145) + ', ' + Math.round(115 - bloodLevel * 85) + ', ' + Math.round(138 - bloodLevel * 100) + ', 0.28)');
-              tissueGrad.addColorStop(1, 'rgba(' + Math.round(35 + bloodLevel * 120) + ', ' + Math.round(55 - bloodLevel * 38) + ', ' + Math.round(75 - bloodLevel * 50) + ', 0.24)');
-            }
-            traceHumanSilhouette(ctx);
-            ctx.fillStyle = tissueGrad;
-            ctx.fill();
-            ctx.strokeStyle = isAccel && isPlasma ? '#fbbf24' : isLiquefy ? '#f43f5e' : p.regime.color;
-            ctx.lineWidth = 2;
-            ctx.stroke();
-          }
-
-          if (state.layers.vascular) {
-            const beat = 1 + Math.sin(performance.now() * 0.009) * 0.06;
-            ctx.fillStyle = 'rgba(159, 18, 57, ' + (0.28 + bloodLevel * 0.22).toFixed(3) + ')';
-            ctx.beginPath();
-            ctx.ellipse(-18, -54, 15, 24, 0.14, 0, Math.PI * 2);
-            ctx.ellipse(18, -54, 15, 24, -0.14, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = 'rgba(127, 29, 29, 0.45)';
-            ctx.beginPath();
-            ctx.ellipse(-12, -20, 18, 10, -0.18, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.save();
-            ctx.translate(4, -52);
-            ctx.scale(beat, beat);
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 9.5, 12, -0.25, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            ctx.strokeStyle = isRelativistic ? 'rgba(196,181,253,0.7)' : 'rgba(220,38,38,0.85)';
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.moveTo(4, -64); ctx.lineTo(0, 34);
-            ctx.moveTo(1, -68); ctx.lineTo(-8, -135);
-            ctx.moveTo(3, -68); ctx.lineTo(8, -135);
-            ctx.moveTo(0, -72); ctx.lineTo(-48, -68); ctx.lineTo(-62, 20);
-            ctx.moveTo(0, -72); ctx.lineTo(48, -68); ctx.lineTo(62, 20);
-                        ctx.moveTo(0, 34); ctx.lineTo(-22, 56); ctx.lineTo(-22, 164);
-            ctx.moveTo(0, 34); ctx.lineTo(22, 56); ctx.lineTo(22, 164);
-            ctx.stroke();
-          }
-
-          if (state.layers.skeleton) {
-            const shift = fracture * 14;
-            ctx.strokeStyle = isRelativistic ? '#ede9fe' : isPlasma ? '#ffedd5' : '#e2e8f0';
-            ctx.fillStyle = ctx.strokeStyle;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.ellipse(0, -140 - shift * 0.3, 17, 21, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.ellipse(-6.5, -140 - shift * 0.3, 4, 3.2, 0, 0, Math.PI * 2);
-            ctx.ellipse(6.5, -140 - shift * 0.3, 4, 3.2, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            for (let y = -112; y <= 22; y += 9.5) {
-              const wob = fracture * Math.sin(y * 0.25) * 6;
-              ctx.beginPath();
-              ctx.rect(-4.5 + wob, y, 9, 5);
-              ctx.stroke();
-            }
-            ctx.beginPath();
-            ctx.moveTo(0, -82); ctx.lineTo(0, -40);
-            ctx.moveTo(0, -82); ctx.quadraticCurveTo(-24, -88, -45, -78);
-            ctx.moveTo(0, -82); ctx.quadraticCurveTo(24, -88, 45, -78);
-            ctx.stroke();
-
-            for (let r = 0; r < 7; r++) {
-              const ry = -76 + r * 8.2;
-              const rw = 28 - Math.abs(r - 2.5) * 2;
-              ctx.beginPath();
-              ctx.moveTo(-2, ry); ctx.quadraticCurveTo(-rw, ry - 2, -rw * 0.85, ry + 6);
-              ctx.moveTo(2, ry); ctx.quadraticCurveTo(rw, ry - 2, rw * 0.85, ry + 6);
-              ctx.stroke();
-            }
-            ctx.beginPath();
-            ctx.moveTo(-27, 30); ctx.quadraticCurveTo(0, 18, 27, 30);
-            ctx.lineTo(16, 52); ctx.lineTo(-16, 52); ctx.closePath();
-            ctx.stroke();
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(-46, -76); ctx.lineTo(-55 - shift * 0.4, -22); ctx.lineTo(-62 - shift * 0.8, 34);
-            ctx.moveTo(46, -76); ctx.lineTo(55 + shift * 0.4, -22); ctx.lineTo(62 + shift * 0.8, 34);
-            ctx.moveTo(-21, 50); ctx.lineTo(-22 - shift * 0.4, 118); ctx.lineTo(-22 - shift * 0.8, 182);
-            ctx.moveTo(21, 50); ctx.lineTo(22 + shift * 0.4, 118); ctx.lineTo(22 + shift * 0.8, 182);
-            ctx.stroke();
-          }
-
-          ctx.restore();
-
-          // Particles
-          if (bloodLevel > 0.08 || isPlasma || isRelativistic || (isAccel && state.progress > 0.05)) {
-            ctx.save();
-            const intensity = isRelativistic ? impulse : isPlasma ? impulse : Math.max(bloodLevel, isAccel ? comp * 0.7 : 0);
-            const spread = intensity * 210 * scale;
-            const count = isPlasma || isRelativistic ? particles.length : Math.floor(40 + intensity * 95);
-            for (let i = 0; i < count; i++) {
-              const pt = particles[i];
-              const px = cx + Math.cos(pt.angle) * (pt.dist * spread);
-              const py = isAccel
-                ? cy + pt.originY * 0.6 * scale + intensity * 120 * scale
-                : cy + pt.originY * 0.25 * scale + Math.sin(pt.angle) * (pt.dist * spread);
-
-              if (isRelativistic) ctx.fillStyle = i % 2 === 0 ? 'rgba(196,181,253,0.85)' : 'rgba(125,211,252,0.8)';
-              else if (isPlasma) ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(251,146,60,0.8)';
-              else if (pt.type === 'bone') ctx.fillStyle = 'rgba(226,232,240,0.9)';
-              else ctx.fillStyle = 'rgba(220,38,38,0.8)';
-
-              if (isAccel) {
-                ctx.strokeStyle = ctx.fillStyle;
-                ctx.lineWidth = pt.size * 0.6;
-                ctx.beginPath();
-                ctx.moveTo(px, py - pt.streak * 2.5 * intensity);
-                ctx.lineTo(px, py + pt.streak * intensity);
-                ctx.stroke();
-              } else {
-                ctx.beginPath();
-                ctx.arc(px, py, pt.size * (0.55 + intensity * 0.5), 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-            ctx.restore();
-          }
-
-          // Force Vectors
-          if (state.layers.vectors) {
-            const len = (26 + speedNorm * 52) * scale;
-            const color = isAccel ? '#fbbf24' : p.regime.color;
-            [-85, -28, 28, 85].forEach((dx) => {
-              if (isAccel) {
-                drawArrow(cx + dx * scale, cy + 195 * scale, cx + dx * scale, cy + 195 * scale - len, color, 2.4);
-              } else {
-                drawArrow(cx + dx * scale, cy - 195 * scale, cx + dx * scale, cy - 195 * scale + len, color, 2.4);
-              }
-            });
-          }
-        } catch (err) {
-          errorBanner.classList.remove('hidden');
-          errorBanner.textContent = 'Render error: ' + err.message;
-        }
-      }
-
-      function resizeCanvas() {
-        const rect = container.getBoundingClientRect();
-        const w = Math.max(300, rect.width || container.clientWidth || 320);
-        const h = Math.max(340, rect.height || container.clientHeight || 360);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        canvas.style.width = w + 'px';
-        canvas.style.height = h + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        render();
-      }
-
-      function setPlayBtnUI() {
-        $('playIcon').textContent = state.playing ? '❚❚' : '▶';
-        $('playText').textContent = state.playing ? 'PAUSE' : 'PLAY';
-      }
-
-      function setMode(mode) {
-        state.mode = mode;
-        const isAccel = mode === 'accel';
-        $('modeDecelBtn').className = isAccel
-          ? 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400 hover:border-cyan-500/50 hover:text-cyan-200'
-          : 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-cyan-500/20 border-cyan-400 text-cyan-200';
-        $('modeAccelBtn').className = isAccel
-          ? 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-amber-500/20 border-amber-400 text-amber-200'
-          : 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400 hover:border-amber-500/50 hover:text-amber-200';
-        updateTelemetry();
-        render();
-      }
-
-      function applyPreset(key) {
-        const preset = PRESETS[key];
-        if (!preset) return;
-        state.velocityMph = Math.min(V_MAX_MPH, Math.max(V_MIN_MPH, preset.mph));
-        state.autoStopDist = preset.autoStop !== false;
-        $('autoStopDistToggle').checked = state.autoStopDist;
-        if (!state.autoStopDist && preset.stopM) {
-          state.stoppingDistanceM = preset.stopM;
-          $('stopDistSlider').value = Math.round(distToSlider(preset.stopM));
-        }
-        $('speedLogSlider').value = mphToSlider(state.velocityMph);
-        $('velocityInput').value = state.velocityMph >= 100 ? Math.round(state.velocityMph) : state.velocityMph.toFixed(1);
-        $('speedPresetSelect').value = key;
-        updateTelemetry();
-        render();
-      }
-
-      // Animation loop
-      let lastTs = null;
-      function loop(ts) {
-        if (lastTs === null) lastTs = ts;
-        const dt = Math.min(0.1, Math.max(0, (ts - lastTs) / 1000));
-        lastTs = ts;
-
-        if (state.playing) {
-          state.progress += dt / getPlaybackDurationSec();
-          if (state.progress >= 1.0) {
-            state.progress = 1.0;
-            state.playing = false;
-            setPlayBtnUI();
-          }
-          $('timeScrubber').value = Math.round(state.progress * 1000);
-          updateTelemetry();
-        }
-        render();
-        requestAnimationFrame(loop);
-      }
-
-      // Event bindings
-      $('modeDecelBtn').addEventListener('click', () => setMode('decel'));
-      $('modeAccelBtn').addEventListener('click', () => setMode('accel'));
-
-      $('speedLogSlider').addEventListener('input', (e) => {
-        state.velocityMph = sliderToMph(e.target.value);
-        $('velocityInput').value = state.velocityMph >= 100 ? Math.round(state.velocityMph) : state.velocityMph.toFixed(1);
-        updateTelemetry();
-      });
-
-      $('velocityInput').addEventListener('input', (e) => {
-        const val = parseFloat(e.target.value);
-        if (isFinite(val) && val > 0) {
-          state.velocityMph = Math.min(V_MAX_MPH, Math.max(1, val));
-          $('speedLogSlider').value = mphToSlider(state.velocityMph);
-          updateTelemetry();
-        }
-      });
-
-      $('speedPresetSelect').addEventListener('change', (e) => applyPreset(e.target.value));
-
-      $('weightInput').addEventListener('input', (e) => {
-        const val = parseFloat(e.target.value);
-        if (isFinite(val) && val > 0) {
-          state.subjectWeightLb = val;
-          updateTelemetry();
-        }
-      });
-
-      $('stopDistSlider').addEventListener('input', (e) => {
-        state.autoStopDist = false;
-        $('autoStopDistToggle').checked = false;
-        state.stoppingDistanceM = sliderToDist(e.target.value);
-        updateTelemetry();
-      });
-
-      $('autoStopDistToggle').addEventListener('change', (e) => {
-        state.autoStopDist = e.target.checked;
-        updateTelemetry();
-      });
-
-      $('timeScrubber').addEventListener('input', (e) => {
-        state.playing = false;
-        setPlayBtnUI();
-        state.progress = Math.max(0, Math.min(1, Number(e.target.value) / 1000));
-        updateTelemetry();
-      });
-
-      $('playPauseBtn').addEventListener('click', () => {
-        if (state.progress >= 0.999) {
-          state.progress = 0;
-          $('timeScrubber').value = 0;
-        }
-        state.playing = !state.playing;
-        lastTs = null;
-        setPlayBtnUI();
-      });
-
-      $('stepBtn').addEventListener('click', () => {
-        state.playing = false;
-        setPlayBtnUI();
-        state.progress = Math.min(1, state.progress + 0.02);
+      $('hudRegimeTitle').textContent = (isAccel ? 'FLASH LAUNCH: ' : 'IMPACT: ') + (beta >= 0.01 ? 'RELATIVISTIC PLASMA' : state.velocityMph >= 10000 ? 'VAPORIZATION' : state.velocityMph >= 1000 ? 'SUPERSONIC SHOCK' : state.velocityMph >= 300 ? 'LIQUEFACTION' : 'STRUCTURAL COLLAPSE');
+      $('telLimitNote').textContent = isAccel
+        ? 'Running launch lean subjects spine to rearward G-load while aerodynamic ram pressure shreds suit and heats leading edge.'
+        : 'Deceleration dumps kinetic energy into stopping distance, compressing soft tissue and stressing skeletal frame.';
+    }
+
+    // --- ANIMATION & 3D POSE UPDATE ---
+    let lastTs = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (state.playing) {
+        state.progress += dt / getPlaybackDurationSec();
+        if (state.progress >= 1.0) { state.progress = 1.0; state.playing = false; $('playIcon').textContent = '▶'; $('playText').textContent = 'PLAY'; }
         $('timeScrubber').value = Math.round(state.progress * 1000);
         updateTelemetry();
-      });
-
-      $('resetBtn').addEventListener('click', () => {
-        state.playing = false;
-        setPlayBtnUI();
-        state.progress = 0;
-        $('timeScrubber').value = 0;
-        updateTelemetry();
-      });
-
-      document.querySelectorAll('.speed-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.playbackSpeed = parseFloat(btn.dataset.speed) || 1.0;
-          document.querySelectorAll('.speed-btn').forEach((b) => {
-            b.className = 'speed-btn px-2 py-1 rounded text-slate-400 hover:text-slate-200 cursor-pointer';
-          });
-          btn.className = 'speed-btn px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 cursor-pointer';
-          updateTelemetry();
-        });
-      });
-
-      document.querySelectorAll('.alt-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.altKey = btn.dataset.alt;
-          document.querySelectorAll('.alt-btn').forEach((b) => {
-            b.className = b === btn
-              ? 'alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-cyan-500/20 border border-cyan-400 text-cyan-200 cursor-pointer'
-              : 'alt-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer';
-          });
-          updateTelemetry();
-          render();
-        });
-      });
-
-      document.querySelectorAll('.suit-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.suitKey = btn.dataset.suit;
-          document.querySelectorAll('.suit-btn').forEach((b) => {
-            b.className = b === btn
-              ? 'suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-amber-500/20 border border-amber-400 text-amber-200 cursor-pointer'
-              : 'suit-btn px-2 py-1.5 rounded-lg text-[11px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer';
-          });
-          updateTelemetry();
-        });
-      });
-
-      $('toggleMuscle').addEventListener('change', (e) => { state.layers.muscle = e.target.checked; });
-      $('toggleSkeleton').addEventListener('change', (e) => { state.layers.skeleton = e.target.checked; });
-      $('toggleVascular').addEventListener('change', (e) => { state.layers.vascular = e.target.checked; });
-      $('toggleVectors').addEventListener('change', (e) => { state.layers.vectors = e.target.checked; });
-
-      if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(resizeCanvas).observe(container);
       }
-      window.addEventListener('resize', resizeCanvas);
 
-      // Start immediately
-      resizeCanvas();
-      applyPreset('challenger');
-      requestAnimationFrame(loop);
-    })();
+      const isAccel = state.mode === 'accel';
+      const aero = window.aeroState;
+      const suit = SUIT_PRESETS[state.suitKey];
+      const impulse = Math.sin(state.progress * Math.PI);
+
+      // Layer visibility
+      allSkinMeshes.forEach(m => m.visible = state.layers.muscle);
+      skeletonGroup.visible = state.layers.skeleton;
+      allBoneMeshes.forEach(m => m.visible = state.layers.skeleton);
+      organsGroup.visible = state.layers.vascular;
+
+      // Suit visibility & live shredding opacity
+      const showSuit = !suit.isNaked && aero.clothingIntegrity > 0.05;
+      suitMat.color.setHex(suit.color);
+      // As event plays past start, suit rips off based on clothingIntegrity
+      const shredProgress = isAccel ? Math.min(1, state.progress * 2.2) : impulse;
+      const liveIntegrity = suit.isNaked ? 0 : Math.max(0, 1 - (1 - aero.clothingIntegrity) * shredProgress);
+      suitMat.opacity = Math.max(0, liveIntegrity * 0.94);
+      allSuitMeshes.forEach(m => m.visible = !suit.isNaked && liveIntegrity > 0.04);
+
+      // Thermal scorching / plasma glow
+      const heat = aero.thermalDamage * Math.max(0.25, impulse);
+      skinMat.emissive.setRGB(heat * 1.0, heat * 0.28, heat * 0.05);
+      skinMat.emissiveIntensity = heat * 2.4;
+      suitMat.emissive.setRGB(heat * 0.9, heat * 0.22, 0);
+      suitMat.emissiveIntensity = heat * 1.8;
+      thermalLight.intensity = heat * 6.0;
+
+      // Heartbeat
+      const beat = 1 + Math.sin(now * 0.009) * 0.08;
+      heart.scale.set(0.9 * beat, 1.15 * beat, 0.9 * beat);
+
+      // --- POSE SWAP: RUNNING LAUNCH vs BRACED IMPACT ---
+      if (isAccel) {
+        // Dynamic Flash running launch pose (leaning forward into +Z)
+        const stride = state.playing ? Math.sin(now * 0.008) * 0.25 : 0;
+        pelvis.position.y = 0.94;
+        pelvis.rotation.x = 0.22;
+        spinePivot.rotation.x = 0.42 + impulse * 0.12;
+        headPivot.rotation.x = -0.35 - impulse * 0.15; // head up looking forward, snapping slightly back at peak G
+
+        legL.hip.rotation.x = -0.95 + stride; legL.knee.rotation.x = 1.05;
+        legR.hip.rotation.x = 0.72 - stride;  legR.knee.rotation.x = 0.35;
+        armL.hip.rotation.x = 0.75 - stride;  armL.knee.rotation.x = -1.15;
+        armR.hip.rotation.x = -0.88 + stride; armR.knee.rotation.x = -1.25;
+      } else {
+        // Braced upright impact pose with G-force compression
+        pelvis.position.y = 0.98 - impulse * 0.12;
+        pelvis.rotation.x = 0;
+        spinePivot.rotation.x = impulse * 0.18;
+        headPivot.rotation.x = impulse * 0.32;
+
+        legL.hip.rotation.x = -0.08 - impulse * 0.15; legL.knee.rotation.x = 0.16 + impulse * 0.28;
+        legR.hip.rotation.x = -0.08 - impulse * 0.15; legR.knee.rotation.x = 0.16 + impulse * 0.28;
+        armL.hip.rotation.x = -0.25 - impulse * 0.2;  armL.knee.rotation.x = -0.4;
+        armR.hip.rotation.x = -0.25 - impulse * 0.2;  armR.knee.rotation.x = -0.4;
+      }
+
+      // Mach cone
+      const showCone = state.layers.vectors && state.altKey !== 'vacuum' && aero.mach >= 1.0;
+      coneMat.opacity = showCone ? Math.min(0.32, 0.08 + (aero.mach - 1) * 0.04) * (0.4 + 0.6 * impulse) : 0;
+      coneMat.color.setHex(aero.mach >= 10 ? 0xf97316 : 0x38bdf8);
+      machCone.position.set(0, isAccel ? 1.25 : 1.05, isAccel ? -0.15 : 0);
+      machCone.rotation.x = isAccel ? -Math.PI / 2 + 0.35 : Math.PI;
+
+      // Shredded fabric & wind streak particles
+      const arr = pGeo.attributes.position.array;
+      const tearing = !suit.isNaked && aero.clothingIntegrity < 0.99 && state.altKey !== 'vacuum';
+      const activeParticles = tearing || (state.altKey !== 'vacuum' && aero.mach > 0.8);
+      pMat.opacity = activeParticles ? Math.min(0.9, 0.25 + (1 - aero.clothingIntegrity) * 0.65) : 0;
+      pMat.color.setHex(tearing ? suit.color : (aero.mach >= 5 ? 0xfb923c : 0x38bdf8));
+
+      if (activeParticles) {
+        const speedFactor = 0.8 + Math.min(6, aero.mach * 1.2);
+        for (let i = 0; i < P_COUNT; i++) {
+          arr[i * 3 + 2] -= pVel[i] * speedFactor * dt;
+          if (arr[i * 3 + 2] < -2.2) {
+            arr[i * 3 + 2] = 0.8 + Math.random() * 0.8;
+            arr[i * 3] = (Math.random() - 0.5) * 0.85;
+            arr[i * 3 + 1] = 0.4 + Math.random() * 1.3;
+          }
+        }
+        pGeo.attributes.position.needsUpdate = true;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // --- EVENTS ---
+    $('resetCamBtn').addEventListener('click', () => { camera.position.copy(DEFAULT_CAM_POS); controls.target.copy(DEFAULT_TARGET); controls.update(); });
+    $('modeDecelBtn').addEventListener('click', () => {
+      state.mode = 'decel';
+      $('modeDecelBtn').className = 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-cyan-500/20 border-cyan-400 text-cyan-200';
+      $('modeAccelBtn').className = 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400';
+      updateTelemetry();
+    });
+    $('modeAccelBtn').addEventListener('click', () => {
+      state.mode = 'accel';
+      $('modeAccelBtn').className = 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-amber-500/20 border-amber-400 text-amber-200';
+      $('modeDecelBtn').className = 'px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-slate-950/70 border-slate-800 text-slate-400';
+      updateTelemetry();
+    });
+    $('speedLogSlider').addEventListener('input', (e) => { state.velocityMph = sliderToMph(e.target.value); $('velocityInput').value = state.velocityMph >= 100 ? Math.round(state.velocityMph) : state.velocityMph.toFixed(1); updateTelemetry(); });
+    $('velocityInput').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) { state.velocityMph = Math.min(V_MAX_MPH, Math.max(1, v)); $('speedLogSlider').value = mphToSlider(state.velocityMph); updateTelemetry(); } });
+    $('speedPresetSelect').addEventListener('change', (e) => {
+      const p = PRESETS[e.target.value]; if (!p) return;
+      state.velocityMph = p.mph; state.autoStopDist = p.autoStop !== false; $('autoStopDistToggle').checked = state.autoStopDist;
+      if (!state.autoStopDist && p.stopM) { state.stoppingDistanceM = p.stopM; $('stopDistSlider').value = Math.round(distToSlider(p.stopM)); }
+      $('speedLogSlider').value = mphToSlider(p.mph); $('velocityInput').value = Math.round(p.mph);
+      updateTelemetry();
+    });
+    $('weightInput').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) { state.subjectWeightLb = v; updateTelemetry(); } });
+    $('stopDistSlider').addEventListener('input', (e) => { state.autoStopDist = false; $('autoStopDistToggle').checked = false; state.stoppingDistanceM = sliderToDist(e.target.value); updateTelemetry(); });
+    $('autoStopDistToggle').addEventListener('change', (e) => { state.autoStopDist = e.target.checked; updateTelemetry(); });
+    $('timeScrubber').addEventListener('input', (e) => { state.playing = false; $('playIcon').textContent = '▶'; $('playText').textContent = 'PLAY'; state.progress = Number(e.target.value) / 1000; updateTelemetry(); });
+    $('playPauseBtn').addEventListener('click', () => { if (state.progress >= 0.999) { state.progress = 0; $('timeScrubber').value = 0; } state.playing = !state.playing; $('playIcon').textContent = state.playing ? '❚❚' : '▶'; $('playText').textContent = state.playing ? 'PAUSE' : 'PLAY'; });
+    $('stepBtn').addEventListener('click', () => { state.playing = false; state.progress = Math.min(1, state.progress + 0.02); $('timeScrubber').value = Math.round(state.progress * 1000); updateTelemetry(); });
+    $('resetBtn').addEventListener('click', () => { state.playing = false; $('playIcon').textContent = '▶'; $('playText').textContent = 'PLAY'; state.progress = 0; $('timeScrubber').value = 0; updateTelemetry(); });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.playbackSpeed = parseFloat(btn.dataset.speed) || 1;
+      document.querySelectorAll('.speed-btn').forEach(b => b.className = 'speed-btn px-2 py-1 rounded text-slate-400 cursor-pointer');
+      btn.className = 'speed-btn px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 cursor-pointer';
+    }));
+    document.querySelectorAll('.alt-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.altKey = btn.dataset.alt;
+      document.querySelectorAll('.alt-btn').forEach(b => b.className = b === btn ? 'alt-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-cyan-500/20 border border-cyan-400 text-cyan-200 cursor-pointer' : 'alt-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer');
+      updateTelemetry();
+    }));
+    document.querySelectorAll('.suit-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.suitKey = btn.dataset.suit;
+      document.querySelectorAll('.suit-btn').forEach(b => b.className = b === btn ? 'suit-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-amber-500/20 border border-amber-400 text-amber-200 cursor-pointer' : 'suit-btn px-1.5 py-1.5 rounded text-[10px] font-mono bg-slate-950/70 border border-slate-800 text-slate-300 cursor-pointer');
+      updateTelemetry();
+    }));
+
+    $('toggleMuscle').addEventListener('change', e => state.layers.muscle = e.target.checked);
+    $('toggleSkeleton').addEventListener('change', e => state.layers.skeleton = e.target.checked);
+    $('toggleVascular').addEventListener('change', e => state.layers.vascular = e.target.checked);
+    $('toggleVectors').addEventListener('change', e => state.layers.vectors = e.target.checked);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Init
+    $('speedLogSlider').value = mphToSlider(217);
+    updateTelemetry();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
