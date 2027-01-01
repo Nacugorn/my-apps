@@ -601,6 +601,21 @@
         </div>
       </div>
 
+      <div class="card-box">
+        <div class="row-between">
+          <span style="font-size:12px;font-weight:600;color:#ffffff;">Custom JSON Presets</span>
+          <span id="customStatus" class="mono" style="font-size:10px;color:#94a3b8;">Shareable</span>
+        </div>
+        <div class="row-between">
+          <button id="btnImportJson" class="btn-subtle" style="flex:1;">Import .json</button>
+          <button id="btnExportJson" class="btn-subtle" style="flex:1;">Export .json</button>
+        </div>
+        <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+        <p style="margin:0;font-size:10.5px;color:#64748b;line-height:1.4;">
+          Save or share custom palettes, styles, lenses, resolutions, or exact seeds as editable <span class="mono" style="color:#94a3b8;">.json</span> files.
+        </p>
+      </div>
+
       <p class="footer-note">
         100% self-contained with zero external links or tracking—runs completely offline in Airplane Mode. A fresh random 256-bit key generates automatically on every open, and changing any style, palette, or lens updates the key prefix so pasting a key restores the exact artwork honestly every time.
       </p>
@@ -734,6 +749,10 @@
       const exportDownloadLink = document.getElementById('exportDownloadLink');
       const btnCloseModal = document.getElementById('btnCloseModal');
       const btnShareSave = document.getElementById('btnShareSave');
+      const btnImportJson = document.getElementById('btnImportJson');
+      const btnExportJson = document.getElementById('btnExportJson');
+      const jsonFileInput = document.getElementById('jsonFileInput');
+      const customStatus = document.getElementById('customStatus');
 
       let toastTimer = null;
       function showToast(msg) {
@@ -748,7 +767,7 @@
         gravel: 'GRV', silk: 'SLK', well: 'WLL', strata: 'STR',
         snowflake: 'SNW', pollock: 'PLK', polytope4d: 'P4D', quasicrystal: 'QSC', turing: 'TRG'
       };
-      const PAL_CODES = { sand: 'SND', aurora: 'AUR', moss: 'MOS', ember: 'EMB' };
+      const PAL_CODES = { sand: 'SND', aurora: 'AUR', moss: 'MOS', ember: 'EMB', custom: 'CST' };
       const PRESET_CODES = { meaning: 'MNG', reality: 'RLT', info: 'INF', compute: 'CMP' };
 
       const invertMap = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k]));
@@ -1892,6 +1911,119 @@
 
       exportModal.addEventListener('click', (e) => {
         if (e.target === exportModal) exportModal.classList.add('hidden');
+      });
+
+      // Custom JSON Preset Export & Import (100% offline)
+      function isHexColor(v) {
+        return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim());
+      }
+
+      btnExportJson.addEventListener('click', () => {
+        const pal = PALETTES[state.palette] || PALETTES.aurora;
+        const payload = {
+          format: 'unrepeatable-preset-v1',
+          name: `${MODES[state.mode]?.label || state.mode} (${state.palette})`,
+          mode: state.mode,
+          palette: state.palette,
+          preset: state.preset,
+          res: state.res,
+          plaque: state.plaque,
+          seedHex: state.seedHex,
+          customColors: {
+            bg: pal.bg,
+            bgDeep: pal.bgDeep,
+            tones: [...pal.tones],
+            ink: pal.ink,
+            plaqueBg: pal.plaqueBg,
+            plaqueInk: pal.plaqueInk
+          }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `unrepeatable-preset-${MODE_CODES[state.mode] || 'ART'}-${state.seedHex.slice(0, 6)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Exported preset .json');
+      });
+
+      btnImportJson.addEventListener('click', () => {
+        jsonFileInput.value = '';
+        jsonFileInput.click();
+      });
+
+      jsonFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || ''));
+            if (!data || typeof data !== 'object') throw new Error('Invalid JSON');
+
+            // Apply valid mode, preset, resolution, plaque
+            if (data.mode && MODES[data.mode]) state.mode = data.mode;
+            if (data.preset && PRESETS[data.preset]) state.preset = data.preset;
+            if (typeof data.plaque === 'boolean') {
+              state.plaque = data.plaque;
+              plaqueToggle.checked = data.plaque;
+            }
+            if (typeof data.res === 'string' && Array.from(resSelect.options).some(o => o.value === data.res)) {
+              state.res = data.res;
+              resSelect.value = data.res;
+            }
+
+            // Apply built-in or custom color palette
+            if (data.customColors && typeof data.customColors === 'object') {
+              const cc = data.customColors;
+              const validTones = Array.isArray(cc.tones) ? cc.tones.filter(isHexColor) : [];
+              if (isHexColor(cc.bg) && isHexColor(cc.bgDeep) && validTones.length >= 2) {
+                PALETTES.custom = {
+                  bg: cc.bg.trim(),
+                  bgDeep: cc.bgDeep.trim(),
+                  tones: validTones.map(t => t.trim()),
+                  ink: isHexColor(cc.ink) ? cc.ink.trim() : '#e5e7eb',
+                  plaqueBg: typeof cc.plaqueBg === 'string' ? cc.plaqueBg : 'rgba(10, 12, 18, 0.86)',
+                  plaqueInk: isHexColor(cc.plaqueInk) ? cc.plaqueInk.trim() : '#e2e8f0'
+                };
+                let customOpt = Array.from(paletteSelect.options).find(o => o.value === 'custom');
+                const label = typeof data.name === 'string' && data.name.trim()
+                  ? `Custom: ${data.name.trim().slice(0, 26)}`
+                  : 'Custom JSON Palette';
+                if (!customOpt) {
+                  customOpt = document.createElement('option');
+                  customOpt.value = 'custom';
+                  paletteSelect.appendChild(customOpt);
+                }
+                customOpt.textContent = label;
+                state.palette = 'custom';
+              }
+            } else if (data.palette && PALETTES[data.palette]) {
+              state.palette = data.palette;
+            }
+
+            // Seed handling: exact hex if given, or fresh random 256-bit key if "random" / omitted
+            if (typeof data.seedHex === 'string' && data.seedHex.toLowerCase() !== 'random') {
+              const hex = data.seedHex.toLowerCase().replace(/[^0-9a-f]/g, '');
+              state.seedHex = hex ? hex.padEnd(64, '0').slice(0, 64) : generateSeedHex();
+            } else {
+              state.seedHex = generateSeedHex();
+            }
+
+            customStatus.textContent = typeof data.name === 'string' && data.name.trim()
+              ? data.name.trim().slice(0, 18)
+              : file.name.replace(/\.json$/i, '').slice(0, 18);
+            customStatus.style.color = '#34d399';
+            updatePreview();
+            showToast(`Loaded preset: ${customStatus.textContent}`);
+          } catch (err) {
+            customStatus.textContent = 'Invalid JSON';
+            customStatus.style.color = '#fb7185';
+            showToast('Could not read JSON preset');
+          }
+        };
+        reader.readAsText(file);
       });
 
       // Init
