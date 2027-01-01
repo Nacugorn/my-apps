@@ -533,7 +533,12 @@
       <div class="field">
         <label for="modeSelect" class="field-label">Visual Medium</label>
         <select id="modeSelect">
-          <option value="gravel">Zen Mineral Gravel (Sculptural Stone)</option>
+          <option value="stars">Deep-Field Starfield (Night Sky)</option>
+          <option value="galaxy">Spiral Galaxy &amp; Core Dust</option>
+          <option value="eclipse">Solar Eclipse Corona (OLED)</option>
+          <option value="aurora_curtains">Aurora Curtains (Magnetic Drapery)</option>
+          <option value="magfield">Magnetic Field Lines (Dipole Silk)</option>
+          <option value="nebula">Nebula Filament Veil (Gas Ribbons)</option>
           <option value="silk">Orbital Flow Silk (Curl Ribbons)</option>
           <option value="well">Spacetime Gravity Well (Curved Rings)</option>
           <option value="strata">Luminous Strata (Agate Contours)</option>
@@ -684,7 +689,12 @@
       };
 
       const MODES = {
-        gravel: { label: 'Zen Mineral Gravel', desc: 'Sunlit sculptural stone field over raked waves—high entropy yet calm to rest your eyes on.' },
+        stars: { label: 'Deep-Field Starfield', desc: 'Multi-magnitude night sky with realistic star temperatures, 4-point diffraction spikes, faint galaxies, and a subtle Milky Way dust lane.' },
+        galaxy: { label: 'Spiral Galaxy', desc: 'Angled, seed-warped spiral galaxy with logarithmic glowing arms, dark dust filaments, bright nucleus, and deep foreground stars.' },
+        eclipse: { label: 'Solar Eclipse Corona', desc: 'Pitch-black lunar silhouette framed by feathery asymmetric coronal plasma streamers—crisp and dramatic on OLED screens.' },
+        aurora_curtains: { label: 'Aurora Curtains', desc: 'Vertical silk-like magnetic drapery undulating across a dark starry sky with glowing altitude fades.' },
+        magfield: { label: 'Magnetic Field Lines', desc: 'Sweeping luminous dipole arcs looping between hidden offset poles like solar flares and planetary magnetospheres.' },
+        nebula: { label: 'Nebula Filament Veil', desc: 'Broad, layered translucent gas ribbons drifting through deep star clusters with rich atmospheric depth.' },
         silk: { label: 'Orbital Flow Silk', desc: 'Layered curl-field ribbons shaped by smooth noise and 256-bit directional entropy.' },
         well: { label: 'Spacetime Gravity Well', desc: 'Curved polar lensing rings diving into a central event horizon with a north alignment marker.' },
         strata: { label: 'Luminous Strata', desc: 'Topographic agate contours reminiscent of mineral cross-sections and ancient geology.' },
@@ -764,7 +774,9 @@
 
       // Self-describing key mapping so Medium + Palette + Preset Lens travel inside the key
       const MODE_CODES = {
-        gravel: 'GRV', silk: 'SLK', well: 'WLL', strata: 'STR',
+        stars: 'STF', galaxy: 'GLX', eclipse: 'ECL',
+        aurora_curtains: 'ARC', magfield: 'MAG', nebula: 'NEB',
+        silk: 'SLK', well: 'WLL', strata: 'STR',
         snowflake: 'SNW', pollock: 'PLK', polytope4d: 'P4D', quasicrystal: 'QSC', turing: 'TRG'
       };
       const PAL_CODES = { sand: 'SND', aurora: 'AUR', moss: 'MOS', ember: 'EMB', custom: 'CST' };
@@ -776,7 +788,7 @@
       const CODE_TO_PRESET = invertMap(PRESET_CODES);
 
       function buildFullKey(opts) {
-        const mc = MODE_CODES[opts.mode] || 'GRV';
+        const mc = MODE_CODES[opts.mode] || 'PLK';
         const pc = PAL_CODES[opts.palette] || 'SND';
         const lc = PRESET_CODES[opts.preset] || 'MNG';
         return `${mc}-${pc}-${lc}-${opts.seedHex}`;
@@ -909,7 +921,12 @@
         ctx.fillRect(0, 0, W, H);
 
         switch (opts.mode) {
-          case 'gravel': renderGravel(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'stars': renderStarfield(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'galaxy': renderGalaxy(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'eclipse': renderEclipse(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'aurora_curtains': renderAuroraCurtains(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'magfield': renderMagField(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'nebula': renderNebulaVeil(ctx, W, H, minDim, rand, noise, pal); break;
           case 'silk': renderSilk(ctx, W, H, minDim, rand, noise, pal); break;
           case 'well': renderWell(ctx, W, H, minDim, rand, noise, pal); break;
           case 'strata': renderStrata(ctx, W, H, minDim, rand, noise, pal); break;
@@ -918,7 +935,7 @@
           case 'polytope4d': renderPolytope4D(ctx, W, H, minDim, rand, pal); break;
           case 'quasicrystal': renderQuasicrystal(ctx, W, H, minDim, rand, pal); break;
           case 'turing': renderTuring(ctx, W, H, minDim, rand, pal); break;
-          default: renderGravel(ctx, W, H, minDim, rand, noise, pal);
+          default: renderPollock(ctx, W, H, minDim, rand, pal);
         }
 
         // Visual Preset Lens Transformation (distinct look per rulebook from exact same 256-bit seed)
@@ -953,7 +970,7 @@
           ctx.fillStyle = pal.plaqueInk;
           ctx.font = `500 ${fontSize}px ui-monospace, 'SF Mono', Menlo, Consolas, monospace`;
           ctx.textBaseline = 'middle';
-          const keyPrefix = `${MODE_CODES[opts.mode] || 'GRV'}-${PAL_CODES[opts.palette] || 'SND'}-${PRESET_CODES[opts.preset] || 'MNG'}`;
+          const keyPrefix = `${MODE_CODES[opts.mode] || 'PLK'}-${PAL_CODES[opts.palette] || 'SND'}-${PRESET_CODES[opts.preset] || 'MNG'}`;
           const shortSeed = opts.seedHex.slice(0, 10) + '…' + opts.seedHex.slice(-6);
           ctx.textAlign = 'left';
           ctx.fillText(`KEY ${keyPrefix}-${shortSeed.toUpperCase()}  ·  1 IN 2²⁵⁶`, padX, H - barH / 2);
@@ -1090,81 +1107,411 @@
         }
       }
 
-      // 1. Zen Mineral Gravel
-      function renderGravel(ctx, W, H, minDim, rand, noise, pal) {
-        const lineCount = 86;
-        const angle = (rand() - 0.5) * 0.35;
+      // Helper: subtle deep-space background for cosmic styles regardless of palette
+      function paintSpaceBackdrop(ctx, W, H, minDim, rand, pal) {
+        const bg = ctx.createRadialGradient(W * (0.4 + rand() * 0.2), H * (0.35 + rand() * 0.3), minDim * 0.04, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+        bg.addColorStop(0, '#0f1422');
+        bg.addColorStop(0.55, '#070911');
+        bg.addColorStop(1, '#020307');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Helper: realistic star temperature colors (blue-white O/B -> warm white A/F -> amber K/M)
+      const STAR_TEMPS = ['#b8d4ff', '#d4e4ff', '#f5f8ff', '#fff4e0', '#ffd8a8', '#ffb380'];
+
+      function scatterStars(ctx, W, H, minDim, rand, count, spikeCount) {
+        ctx.save();
+        for (let i = 0; i < count; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const mag = Math.pow(rand(), 4.2);
+          const r = Math.max(0.5, (minDim / 950) * (0.45 + mag * 3.8));
+          const col = STAR_TEMPS[Math.floor(rand() * STAR_TEMPS.length)];
+          ctx.globalAlpha = 0.25 + mag * 0.75;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (i < spikeCount || mag > 0.68) {
+            const sr = Math.max(minDim * 0.008, r * (4.5 + rand() * 5.0));
+            const glow = ctx.createRadialGradient(x, y, 0, x, y, sr * 0.9);
+            glow.addColorStop(0, col);
+            glow.addColorStop(0.2, col + '66');
+            glow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalAlpha = 0.78;
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, sr * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = 0.55;
+            ctx.lineWidth = Math.max(0.6, minDim / 1500);
+            ctx.beginPath();
+            ctx.moveTo(x - sr, y); ctx.lineTo(x + sr, y);
+            ctx.moveTo(x, y - sr); ctx.lineTo(x, y + sr);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 1A. Deep-Field Starfield
+      function renderStarfield(ctx, W, H, minDim, rand, noise, pal) {
+        paintSpaceBackdrop(ctx, W, H, minDim, rand, pal);
+
+        // Diagonal Milky Way dust band
+        const bandAngle = (rand() - 0.5) * 1.4;
         ctx.save();
         ctx.translate(W / 2, H / 2);
-        ctx.rotate(angle);
-        const spanW = W * 1.45;
-        const spanH = H * 1.45;
-
-        for (let i = 0; i < lineCount; i++) {
-          const baseY = -spanH / 2 + (i / lineCount) * spanH;
+        ctx.rotate(bandAngle);
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 42; i++) {
+          const px = (rand() - 0.5) * Math.max(W, H) * 1.35;
+          const py = (rand() - 0.5) * minDim * 0.42;
+          const rr = minDim * (0.12 + rand() * 0.24);
+          const col = pal.tones[Math.floor(rand() * pal.tones.length)];
+          const g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+          g.addColorStop(0, col + '18');
+          g.addColorStop(0.55, col + '08');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
           ctx.beginPath();
-          const steps = 100;
-          for (let s = 0; s <= steps; s++) {
-            const tx = s / steps;
-            const px = -spanW / 2 + tx * spanW;
-            const n = noise(tx * 4.5, (i / lineCount) * 6.5);
-            const py = baseY + (n - 0.5) * minDim * 0.09;
-            if (s === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+          ctx.arc(px, py, rr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Distant faint blurred galaxies
+        for (let i = 0; i < 14; i++) {
+          const gx = rand() * W;
+          const gy = rand() * H;
+          const rx = minDim * (0.008 + rand() * 0.022);
+          const ry = rx * (0.28 + rand() * 0.42);
+          const rot = rand() * Math.PI * 2;
+          const col = STAR_TEMPS[Math.floor(rand() * STAR_TEMPS.length)];
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.rotate(rot);
+          ctx.globalAlpha = 0.22 + rand() * 0.22;
+          const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+          gg.addColorStop(0, '#ffffff');
+          gg.addColorStop(0.35, col + '88');
+          gg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gg;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Dense multi-magnitude stars with diffraction spikes
+        scatterStars(ctx, W, H, minDim, rand, 1850, 26);
+      }
+
+      // 1B. Spiral Galaxy & Core Dust
+      function renderGalaxy(ctx, W, H, minDim, rand, noise, pal) {
+        paintSpaceBackdrop(ctx, W, H, minDim, rand, pal);
+        scatterStars(ctx, W, H, minDim, rand, 900, 12);
+
+        const cx = W * (0.46 + rand() * 0.08);
+        const cy = H * (0.46 + rand() * 0.08);
+        const tilt = 0.34 + rand() * 0.34;
+        const rot = rand() * Math.PI * 2;
+        const arms = 2 + Math.floor(rand() * 3); // 2 to 4 spiral arms
+        const tight = 2.6 + rand() * 1.6;
+        const maxR = minDim * 0.46;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.scale(1, tilt);
+        ctx.globalCompositeOperation = 'screen';
+
+        // Outer glowing halo
+        const coreGlow = ctx.createRadialGradient(0, 0, minDim * 0.01, 0, 0, maxR * 1.05);
+        coreGlow.addColorStop(0, '#fff7e6');
+        coreGlow.addColorStop(0.14, pal.tones[0] + 'aa');
+        coreGlow.addColorStop(0.45, pal.tones[1] + '33');
+        coreGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = coreGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, maxR * 1.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spiral star streams + gas clouds
+        const starPts = 3200;
+        for (let i = 0; i < starPts; i++) {
+          const arm = i % arms;
+          const t = Math.pow(rand(), 0.78);
+          const r = t * maxR;
+          const armOffset = (arm * Math.PI * 2) / arms;
+          const spread = (rand() - 0.5) * (0.48 + t * 0.85);
+          const theta = t * tight * Math.PI * 0.85 + armOffset + spread;
+          const px = Math.cos(theta) * r;
+          const py = Math.sin(theta) * r;
+          const col = t < 0.22 ? '#fff4d9' : pal.tones[(arm + Math.floor(rand() * 3)) % pal.tones.length];
+
+          if (i % 24 === 0 && t > 0.12) {
+            const cr = minDim * (0.025 + rand() * 0.055) * (1 - t * 0.4);
+            const cg = ctx.createRadialGradient(px, py, 0, px, py, cr);
+            cg.addColorStop(0, col + '22');
+            cg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(px, py, cr, 0, Math.PI * 2);
+            ctx.fill();
           }
-          ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.085)' : 'rgba(0,0,0,0.095)';
-          ctx.lineWidth = Math.max(1.2, (spanH / lineCount) * 0.28);
+
+          const sr = Math.max(0.55, (minDim / 950) * (0.4 + Math.pow(rand(), 3) * 2.5));
+          ctx.globalAlpha = (1 - t * 0.55) * (0.35 + rand() * 0.6);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(px, py, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 1C. Solar Eclipse Corona (Ultra-crisp on OLED)
+      function renderEclipse(ctx, W, H, minDim, rand, noise, pal) {
+        ctx.fillStyle = '#010205';
+        ctx.fillRect(0, 0, W, H);
+        scatterStars(ctx, W, H, minDim, rand, 650, 8);
+
+        const cx = W * 0.5;
+        const cy = H * (0.46 + (rand() - 0.5) * 0.06);
+        const moonR = minDim * (0.165 + rand() * 0.03);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        // Soft inner atmospheric corona halo
+        const innerGlow = ctx.createRadialGradient(cx, cy, moonR * 0.92, cx, cy, moonR * 2.8);
+        innerGlow.addColorStop(0, '#ffffff');
+        innerGlow.addColorStop(0.12, pal.tones[0] + 'aa');
+        innerGlow.addColorStop(0.38, pal.tones[1] + '33');
+        innerGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = innerGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, moonR * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Feathery coronal plasma streamers radiating outward
+        const rays = 420;
+        for (let i = 0; i < rays; i++) {
+          const baseAng = rand() * Math.PI * 2;
+          const n = noise(Math.cos(baseAng) * 2.6 + 5, Math.sin(baseAng) * 2.6 + 5);
+          const len = moonR * (1.25 + Math.pow(n, 1.8) * 1.9 + rand() * 0.7);
+          const bend = (rand() - 0.5) * 0.45;
+          const sx = cx + Math.cos(baseAng) * moonR * 0.96;
+          const sy = cy + Math.sin(baseAng) * moonR * 0.96;
+          const mx = cx + Math.cos(baseAng + bend * 0.5) * ((moonR + len) * 0.52);
+          const my = cy + Math.sin(baseAng + bend * 0.5) * ((moonR + len) * 0.52);
+          const ex = cx + Math.cos(baseAng + bend) * len;
+          const ey = cy + Math.sin(baseAng + bend) * len;
+
+          const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+          const col = i % 5 === 0 ? pal.tones[pal.tones.length - 1] : pal.tones[i % 3];
+          grad.addColorStop(0, '#ffffffcc');
+          grad.addColorStop(0.28, col + '55');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = Math.max(0.7, (minDim / 1000) * (0.6 + rand() * 2.2));
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(mx, my, ex, ey);
           ctx.stroke();
         }
         ctx.restore();
 
-        const stoneCount = 1350;
-        const maxR = minDim * 0.026;
-        const lightAngle = rand() * Math.PI * 2;
-        const lx = Math.cos(lightAngle);
-        const ly = Math.sin(lightAngle);
+        // Razor-sharp diamond-ring glint
+        const glintAng = rand() * Math.PI * 2;
+        const gx = cx + Math.cos(glintAng) * moonR;
+        const gy = cy + Math.sin(glintAng) * moonR;
+        const glint = ctx.createRadialGradient(gx, gy, 0, gx, gy, moonR * 0.34);
+        glint.addColorStop(0, '#ffffff');
+        glint.addColorStop(0.25, '#e0f2fecc');
+        glint.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glint;
+        ctx.beginPath();
+        ctx.arc(gx, gy, moonR * 0.34, 0, Math.PI * 2);
+        ctx.fill();
 
-        for (let i = 0; i < stoneCount; i++) {
+        // Pure black occulting moon disc
+        ctx.fillStyle = '#020306';
+        ctx.beginPath();
+        ctx.arc(cx, cy, moonR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 1D. Aurora Curtains (Vertical Magnetic Drapery Ribbons)
+      function renderAuroraCurtains(ctx, W, H, minDim, rand, noise, pal) {
+        paintSpaceBackdrop(ctx, W, H, minDim, rand, pal);
+        scatterStars(ctx, W, H, minDim, rand, 1100, 14);
+
+        const bands = 6 + Math.floor(rand() * 4);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        for (let b = 0; b < bands; b++) {
+          const baseY = H * (0.24 + (b / bands) * 0.44 + (rand() - 0.5) * 0.08);
+          const colLow = pal.tones[b % pal.tones.length];
+          const colHigh = pal.tones[(b + 1) % pal.tones.length];
+          const freq = 1.6 + rand() * 1.8;
+          const amp = H * (0.06 + rand() * 0.08);
+          const curtainH = H * (0.18 + rand() * 0.16);
+          const strips = Math.round(W / 3.5);
+
+          for (let s = 0; s <= strips; s++) {
+            const tx = s / strips;
+            const px = tx * W;
+            const wave = noise(tx * freq + b * 2.1, b * 1.7) - 0.5;
+            const py = baseY + wave * amp * 2.4;
+            const shimmer = Math.pow(noise(tx * 12 + b * 3.7, b * 4.2), 1.4);
+            const h = curtainH * (0.55 + shimmer * 0.85);
+
+            const g = ctx.createLinearGradient(px, py, px, py - h);
+            g.addColorStop(0, colLow + '55');
+            g.addColorStop(0.28, colHigh + '28');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.strokeStyle = g;
+            ctx.globalAlpha = 0.25 + shimmer * 0.55;
+            ctx.lineWidth = Math.max(1.8, (W / strips) * 1.45);
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + (wave * minDim * 0.04), py - h);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 1E. Magnetic Field Lines (Dipole Silk)
+      function renderMagField(ctx, W, H, minDim, rand, noise, pal) {
+        paintSpaceBackdrop(ctx, W, H, minDim, rand, pal);
+        scatterStars(ctx, W, H, minDim, rand, 620, 8);
+
+        // Two offset magnetic poles creating sweeping dipolar arcs
+        const angle = rand() * Math.PI * 2;
+        const sep = minDim * (0.18 + rand() * 0.12);
+        const cx = W / 2, cy = H / 2;
+        const p1 = { x: cx + Math.cos(angle) * sep, y: cy + Math.sin(angle) * sep };
+        const p2 = { x: cx - Math.cos(angle) * sep, y: cy - Math.sin(angle) * sep };
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.lineCap = 'round';
+
+        const lines = 220;
+        const stepSize = minDim * 0.008;
+        const fieldAt = (x, y) => {
+          const dx1 = x - p1.x, dy1 = y - p1.y;
+          const r1 = Math.pow(dx1 * dx1 + dy1 * dy1 + minDim * 0.08, 1.5);
+          const dx2 = x - p2.x, dy2 = y - p2.y;
+          const r2 = Math.pow(dx2 * dx2 + dy2 * dy2 + minDim * 0.08, 1.5);
+          const bx = dx1 / r1 - dx2 / r2;
+          const by = dy1 / r1 - dy2 / r2;
+          const mag = Math.hypot(bx, by) || 1;
+          return [bx / mag, by / mag];
+        };
+
+        for (let i = 0; i < lines; i++) {
+          const a = (i / lines) * Math.PI * 2 + (rand() - 0.5) * 0.08;
+          const startR = minDim * (0.045 + rand() * 0.06);
+          let x = p1.x + Math.cos(a) * startR;
+          let y = p1.y + Math.sin(a) * startR;
+          const col = pal.tones[i % pal.tones.length];
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.16 + rand() * 0.28;
+          ctx.lineWidth = Math.max(0.7, (minDim / 1000) * (0.6 + rand() * 1.8));
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let s = 0; s < 175; s++) {
+            const [bx, by] = fieldAt(x, y);
+            const n = (noise((x / W) * 3.0, (y / H) * 3.0) - 0.5) * 0.18;
+            x += (bx - by * n) * stepSize;
+            y += (by + bx * n) * stepSize;
+            ctx.lineTo(x, y);
+            if (Math.hypot(x - p2.x, y - p2.y) < minDim * 0.03) break;
+            if (x < -W * 0.2 || x > W * 1.2 || y < -H * 0.2 || y > H * 1.2) break;
+          }
+          ctx.stroke();
+        }
+
+        // Subtle glowing pole cores
+        for (const p of [p1, p2]) {
+          const pg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, minDim * 0.085);
+          pg.addColorStop(0, '#ffffffcc');
+          pg.addColorStop(0.28, pal.tones[0] + '66');
+          pg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, minDim * 0.085, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 1F. Nebula Filament Veil (Broad Layered Gas Ribbons)
+      function renderNebulaVeil(ctx, W, H, minDim, rand, noise, pal) {
+        paintSpaceBackdrop(ctx, W, H, minDim, rand, pal);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.lineCap = 'round';
+
+        // Soft glowing cloud puffs beneath the ribbons
+        for (let c = 0; c < 36; c++) {
           const cx = rand() * W;
           const cy = rand() * H;
-          const sizeBias = Math.pow(rand(), 2.1);
-          const rx = minDim * 0.0038 + sizeBias * maxR;
-          const ry = rx * (0.58 + rand() * 0.42);
-          const rot = rand() * Math.PI * 2;
-          const baseColor = pal.tones[Math.floor(rand() * pal.tones.length)];
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rot);
-
-          ctx.fillStyle = 'rgba(0,0,0,0.22)';
-          ctx.beginPath();
-          ctx.ellipse(lx * rx * 0.28, ly * ry * 0.28, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          const verts = 9;
-          ctx.beginPath();
-          for (let v = 0; v <= verts; v++) {
-            const theta = (v / verts) * Math.PI * 2;
-            const wobble = 0.84 + (noise(cx * 0.01 + Math.cos(theta), cy * 0.01 + Math.sin(theta)) * 0.32);
-            const vx = Math.cos(theta) * rx * wobble;
-            const vy = Math.sin(theta) * ry * wobble;
-            if (v === 0) ctx.moveTo(vx, vy);
-            else ctx.lineTo(vx, vy);
-          }
-          ctx.closePath();
-
-          const g = ctx.createRadialGradient(-lx * rx * 0.3, -ly * ry * 0.3, rx * 0.1, 0, 0, rx * 1.25);
-          g.addColorStop(0, baseColor);
-          g.addColorStop(1, 'rgba(0,0,0,0.35)');
-          ctx.fillStyle = baseColor;
-          ctx.fill();
+          const r = minDim * (0.14 + rand() * 0.26);
+          const col = pal.tones[Math.floor(rand() * pal.tones.length)];
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, col + '26');
+          g.addColorStop(0.55, col + '0a');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
-          ctx.globalAlpha = 0.36;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.globalAlpha = 1;
-          ctx.restore();
         }
+
+        // Broad translucent veil ribbons flowing along smooth curl noise
+        const ribbons = 190;
+        const steps = 95;
+        const stepLen = minDim * 0.014;
+        const freq = 1.7 + rand() * 1.9;
+        const twist = 2.6 + rand() * 3.0;
+
+        for (let i = 0; i < ribbons; i++) {
+          let x = rand() * W;
+          let y = rand() * H;
+          const col = pal.tones[i % pal.tones.length];
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.07 + rand() * 0.14;
+          ctx.lineWidth = Math.max(2.5, (minDim / 950) * (4.0 + rand() * 18.0));
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let s = 0; s < steps; s++) {
+            const n = noise((x / W) * freq, (y / H) * freq);
+            const ang = n * Math.PI * twist;
+            x += Math.cos(ang) * stepLen;
+            y += Math.sin(ang) * stepLen;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp foreground stars piercing through the nebula gas
+        scatterStars(ctx, W, H, minDim, rand, 1250, 18);
       }
 
       // 2. Orbital Flow Silk
@@ -1777,7 +2124,7 @@
         modeSelect.value = state.mode;
         paletteSelect.value = state.palette;
         presetSelect.value = state.preset;
-        const m = MODES[state.mode] || MODES.gravel;
+        const m = MODES[state.mode] || MODES.pollock;
         modeDesc.textContent = m.desc;
         const p = PRESETS[state.preset] || PRESETS.meaning;
         presetDesc.textContent = p.desc;
