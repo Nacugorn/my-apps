@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unrepeatable — Improbable Generative Art Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #0a0c10;
+      --bg-stage: #07080b;
+      --bg-card: rgba(14, 17, 23, 0.92);
+      --bg-input: #05070b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text: #e5e7eb;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --emerald: #34d399;
+      --emerald-hover: #6ee7b7;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d6d3d1 0%, #fde68a 48%, #64748b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button, .btn-link {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active, .btn-link:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #ffffff;
+      color: #0b0f17;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-accent {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #08121f;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-emerald {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--emerald);
+      color: #052016;
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald-hover);
+    }
+
+    .btn-subtle {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+    }
+
+    .btn-subtle:hover {
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    .btn-text {
+      padding: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .btn-text:hover {
+      color: var(--accent-hover);
+    }
+
+    /* Layout Grid */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: calc(100vh - 61px);
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 8fr) minmax(320px, 4fr);
+      }
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: var(--bg-stage);
+    }
+
+    .stage-inner {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0d0f14;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewCanvas {
+      width: 100%;
+      height: auto;
+      max-height: 72vh;
+      display: block;
+      object-fit: contain;
+    }
+
+    .render-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(148, 163, 184, 0.35);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .text-sky-300 { color: #7dd3fc; }
+    .font-medium { font-weight: 500; }
+
+    /* Sidebar Controls */
+    .sidebar {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar {
+        border-top: none;
+        border-left: 1px solid var(--border);
+        padding: 20px;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .field-help {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    select, textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: #f1f5f9;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #bae6fd;
+      resize: none;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    .card-box {
+      border-radius: 12px;
+      background: rgba(5, 7, 11, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .footer-note {
+      margin: 0;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast {
+      pointer-events: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #052016;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    /* Export Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-img-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #05070b;
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      border-radius: 12px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    #exportModalImg {
+      max-height: 58vh;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      -webkit-touch-callout: default;
+      user-select: auto;
+      -webkit-user-select: auto;
+      pointer-events: auto;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2">
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Unrepeatable Studio</h1>
+        <p class="brand-sub">100% offline · 256-bit cryptographically unique art</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnGenerate" class="btn-primary">Regenerate Key</button>
+      <button id="btnExport" class="btn-accent">Export High-Res PNG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage">
+      <div class="stage-inner">
+        <div class="canvas-frame">
+          <canvas id="previewCanvas"></canvas>
+          <div id="renderOverlay" class="render-overlay">
+            <div class="spinner"></div>
+            <span id="renderOverlayText" style="font-size:12px;font-weight:500;color:#e2e8f0;">Rendering high-resolution PNG...</span>
+          </div>
+        </div>
+
+        <div class="stage-meta">
+          <div id="previewMeta" class="mono">Seed Space: 2²⁵⁶ (1.16 × 10⁷⁷)</div>
+          <div id="presetCallout">Preset Lens: <span class="text-sky-300 font-medium">Current Reality</span></div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast">Ready</div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="field">
+        <label for="modeSelect" class="field-label">Visual Medium</label>
+        <select id="modeSelect">
+          <option value="gravel">Zen Mineral Gravel (Sculptural Stone)</option>
+          <option value="silk">Orbital Flow Silk (Curl Ribbons)</option>
+          <option value="well">Spacetime Gravity Well (Curved Rings)</option>
+          <option value="strata">Luminous Strata (Agate Contours)</option>
+          <option value="snowflake">Dendritic Snowflake (6-Fold Crystal)</option>
+          <option value="pollock" selected>Action Drip Field (Pollock-Inspired)</option>
+          <option value="polytope4d">4D Polytope Shadow (SO(4) Tesseract)</option>
+          <option value="quasicrystal">Quasicrystal (Aperiodic Fringe)</option>
+          <option value="turing">Turing Morphogenesis (Edge-of-Order Coral)</option>
+        </select>
+        <p id="modeDesc" class="field-help"></p>
+      </div>
+
+      <div class="field">
+        <label for="paletteSelect" class="field-label">Palette</label>
+        <select id="paletteSelect">
+          <option value="sand">Gallery Sand (Alabaster / Stone / Gold)</option>
+          <option value="aurora" selected>Obsidian Aurora (Slate / Cyan / Violet)</option>
+          <option value="moss">Moss &amp; Slate (Sage / Mist / Charcoal)</option>
+          <option value="ember">Ember Clay (Terracotta / Linen / Ochre)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="presetSelect" class="field-label">Improbability Preset Lens</label>
+        <select id="presetSelect">
+          <option value="meaning">Observer / Meaning (Pleasing Uniqueness)</option>
+          <option value="reality" selected>Current Reality (Thermodynamic Drift)</option>
+          <option value="info">Information Theory (High-Entropy Identity)</option>
+          <option value="compute">Simulation Budget (Bespoke Detail)</option>
+        </select>
+        <p id="presetDesc" class="field-help"></p>
+      </div>
+
+      <div class="card-box">
+        <div class="field">
+          <label for="resSelect" class="field-label">PNG Export Resolution</label>
+          <select id="resSelect" class="mono">
+            <option value="1290x2796">1290 × 2796 (iPhone Pro Max Wallpaper)</option>
+            <option value="1179x2556">1179 × 2556 (iPhone Lock / Home Screen)</option>
+            <option value="1320x2868">1320 × 2868 (iPhone 16 Pro Max 6.9")</option>
+            <option value="1206x2622">1206 × 2622 (iPhone 16 Pro 6.3")</option>
+            <option value="1920x1080" selected>1920 × 1080 (Full HD 16:9)</option>
+            <option value="2560x1440">2560 × 1440 (2K QHD 16:9)</option>
+            <option value="3840x2160">3840 × 2160 (4K UHD 16:9)</option>
+            <option value="2048x2048">2048 × 2048 (Square Print 1:1)</option>
+            <option value="4096x4096">4096 × 4096 (Ultra Print 1:1)</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <span>Include museum plaque footer</span>
+          <input id="plaqueToggle" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="card-box">
+        <div class="row-between">
+          <span style="font-size:12px;font-weight:600;color:#ffffff;">Full Unrepeatable Key</span>
+          <button id="btnCopySeed" class="btn-text">Copy Full Key</button>
+        </div>
+        <textarea id="seedInput" rows="3" spellcheck="false"></textarea>
+        <div class="row-between">
+          <button id="btnApplySeed" class="btn-subtle" style="flex:1;">Visualize Key</button>
+          <span id="entropyStats" class="mono" style="font-size:10px;color:#94a3b8;">1 in 2²⁵⁶</span>
+        </div>
+      </div>
+
+      <p class="footer-note">
+        100% self-contained with zero external links or tracking—runs completely offline in Airplane Mode. A fresh random 256-bit key generates automatically on every open, and changing any style, palette, or lens updates the key prefix so pasting a key restores the exact artwork honestly every time.
+      </p>
+    </aside>
+  </main>
+
+  <div id="exportModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:14px;font-weight:600;color:#ffffff;">High-Res PNG Ready</h2>
+          <p id="exportModalMeta" class="mono" style="margin:2px 0 0;font-size:11px;color:#94a3b8;">1920 × 1080</p>
+        </div>
+        <button id="btnCloseModal" class="btn-subtle">Close</button>
+      </div>
+
+      <div class="modal-img-wrap">
+        <img id="exportModalImg" alt="Exported Unrepeatable Artwork" />
+      </div>
+
+      <div class="modal-footer">
+        <span style="font-size:11px;color:#94a3b8;">On iPhone: tap <strong style="color:#e2e8f0;">Share / Save to Photos</strong> (or long-press the image).</span>
+        <div class="modal-actions">
+          <button id="btnShareSave" class="btn-emerald">Share / Save to Photos</button>
+          <a id="exportDownloadLink" download="unrepeatable.png" class="btn-link btn-accent">Download File</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PALETTES = {
+        sand: {
+          bg: '#ece8e0',
+          bgDeep: '#d6cfc2',
+          tones: ['#faf8f4', '#dfd8ca', '#b8ae9e', '#8f8474', '#4a453f', '#c7a45e'],
+          ink: '#2d2a26',
+          plaqueBg: 'rgba(236, 232, 224, 0.88)',
+          plaqueInk: '#2f2b27'
+        },
+        aurora: {
+          bg: '#0b101b',
+          bgDeep: '#05070d',
+          tones: ['#38bdf8', '#818cf8', '#c084fc', '#2dd4bf', '#1e293b', '#f0f9ff'],
+          ink: '#e2e8f0',
+          plaqueBg: 'rgba(7, 10, 18, 0.85)',
+          plaqueInk: '#cbd5e1'
+        },
+        moss: {
+          bg: '#1c2420',
+          bgDeep: '#101613',
+          tones: ['#d8e2d8', '#9cb39e', '#617a65', '#3c4f41', '#c7b99e', '#e8ede6'],
+          ink: '#e2ebe2',
+          plaqueBg: 'rgba(16, 22, 19, 0.86)',
+          plaqueInk: '#d1dcd2'
+        },
+        ember: {
+          bg: '#231814',
+          bgDeep: '#130c09',
+          tones: ['#f4e6d8', '#e0b08a', '#c96f4a', '#8c3f2b', '#4d2b22', '#e8b95b'],
+          ink: '#f5e8da',
+          plaqueBg: 'rgba(19, 12, 9, 0.86)',
+          plaqueInk: '#ead6c2'
+        }
+      };
+
+      const MODES = {
+        gravel: { label: 'Zen Mineral Gravel', desc: 'Sunlit sculptural stone field over raked waves—high entropy yet calm to rest your eyes on.' },
+        silk: { label: 'Orbital Flow Silk', desc: 'Layered curl-field ribbons shaped by smooth noise and 256-bit directional entropy.' },
+        well: { label: 'Spacetime Gravity Well', desc: 'Curved polar lensing rings diving into a central event horizon with a north alignment marker.' },
+        strata: { label: 'Luminous Strata', desc: 'Topographic agate contours reminiscent of mineral cross-sections and ancient geology.' },
+        snowflake: { label: 'Dendritic Snowflake', desc: 'Six-fold hexagonal crystal branching grown uniquely from your seed—no two crystals match.' },
+        pollock: { label: 'Action Drip Field', desc: 'Ballistic paint arcs, velocity-varied splatters, and layered pigment inspired by action painting.' },
+        polytope4d: { label: '4D Polytope Shadow', desc: 'Full 6-plane SO(4) rotation of a tesseract and inner seed constellation projected into 2D.' },
+        quasicrystal: { label: 'Quasicrystal', desc: 'Incommensurate wave interference (5-, 7-, or 9-fold symmetry)—tight order that mathematically never repeats.' },
+        turing: { label: 'Turing Morphogenesis', desc: 'Self-organized reaction-diffusion coral ridges right on the knife-edge between biology and chaos.' }
+      };
+
+      const PRESETS = {
+        meaning: {
+          label: 'Observer / Meaning',
+          desc: 'Balanced gallery view: crisp natural contrast, gentle edge vignette, and harmonious lighting tuned for human perception.'
+        },
+        reality: {
+          label: 'Current Reality',
+          desc: 'Thermodynamic patina: deepens directional shadow weight, warms mineral tones, and adds organic weathering grain like a physical relic.'
+        },
+        info: {
+          label: 'Information Theory',
+          desc: 'Signal inspection: sharpens micro-contrast, boosts luminous edge separation, and overlays subtle calibration ticks around the frame.'
+        },
+        compute: {
+          label: 'Simulation Budget',
+          desc: 'Quantized shortcut: steps tones into finite precision contour bands and renders crisp flat graphic geometry like a compressed rule.'
+        }
+      };
+
+      // State (max richness & balanced texture baked in)
+      const state = {
+        seedHex: '',
+        mode: 'pollock',
+        palette: 'aurora',
+        preset: 'reality',
+        res: '1920x1080',
+        plaque: true
+      };
+
+      // Elements
+      const previewCanvas = document.getElementById('previewCanvas');
+      const btnGenerate = document.getElementById('btnGenerate');
+      const btnExport = document.getElementById('btnExport');
+      const btnCopySeed = document.getElementById('btnCopySeed');
+      const btnApplySeed = document.getElementById('btnApplySeed');
+      const modeSelect = document.getElementById('modeSelect');
+      const modeDesc = document.getElementById('modeDesc');
+      const paletteSelect = document.getElementById('paletteSelect');
+      const presetSelect = document.getElementById('presetSelect');
+      const presetDesc = document.getElementById('presetDesc');
+      const presetCallout = document.getElementById('presetCallout');
+      const resSelect = document.getElementById('resSelect');
+      const plaqueToggle = document.getElementById('plaqueToggle');
+      const seedInput = document.getElementById('seedInput');
+      const previewMeta = document.getElementById('previewMeta');
+      const renderOverlay = document.getElementById('renderOverlay');
+      const renderOverlayText = document.getElementById('renderOverlayText');
+      const toast = document.getElementById('toast');
+      const exportModal = document.getElementById('exportModal');
+      const exportModalImg = document.getElementById('exportModalImg');
+      const exportModalMeta = document.getElementById('exportModalMeta');
+      const exportDownloadLink = document.getElementById('exportDownloadLink');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const btnShareSave = document.getElementById('btnShareSave');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+      }
+
+      // Self-describing key mapping so Medium + Palette + Preset Lens travel inside the key
+      const MODE_CODES = {
+        gravel: 'GRV', silk: 'SLK', well: 'WLL', strata: 'STR',
+        snowflake: 'SNW', pollock: 'PLK', polytope4d: 'P4D', quasicrystal: 'QSC', turing: 'TRG'
+      };
+      const PAL_CODES = { sand: 'SND', aurora: 'AUR', moss: 'MOS', ember: 'EMB' };
+      const PRESET_CODES = { meaning: 'MNG', reality: 'RLT', info: 'INF', compute: 'CMP' };
+
+      const invertMap = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k]));
+      const CODE_TO_MODE = invertMap(MODE_CODES);
+      const CODE_TO_PAL = invertMap(PAL_CODES);
+      const CODE_TO_PRESET = invertMap(PRESET_CODES);
+
+      function buildFullKey(opts) {
+        const mc = MODE_CODES[opts.mode] || 'GRV';
+        const pc = PAL_CODES[opts.palette] || 'SND';
+        const lc = PRESET_CODES[opts.preset] || 'MNG';
+        return `${mc}-${pc}-${lc}-${opts.seedHex}`;
+      }
+
+      function parseFullKey(raw) {
+        const cleaned = (raw || '').trim();
+        const m = cleaned.match(/^([A-Za-z0-9]{3})-([A-Za-z0-9]{3})-([A-Za-z0-9]{3})-([0-9a-fA-F]+)$/);
+        if (m) {
+          const mode = CODE_TO_MODE[m[1].toUpperCase()];
+          const palette = CODE_TO_PAL[m[2].toUpperCase()];
+          const preset = CODE_TO_PRESET[m[3].toUpperCase()];
+          const seedHex = m[4].toLowerCase().padEnd(64, '0').slice(0, 64);
+          return {
+            mode: mode || state.mode,
+            palette: palette || state.palette,
+            preset: preset || state.preset,
+            seedHex
+          };
+        }
+        const hex = cleaned.toLowerCase().replace(/[^0-9a-f]/g, '');
+        if (!hex) return null;
+        return {
+          mode: state.mode,
+          palette: state.palette,
+          preset: state.preset,
+          seedHex: hex.padEnd(64, '0').slice(0, 64)
+        };
+      }
+
+      // Generate true 256-bit crypto seed
+      function generateSeedHex() {
+        const arr = new Uint8Array(32);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < 32; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function rotl(x, k) {
+        return ((x << k) | (x >>> (32 - k))) >>> 0;
+      }
+
+      // Deterministic 256-bit PRNG (xoshiro128** seeded across all 64 hex chars)
+      function createPRNG(hex) {
+        const clean = (hex || '').toLowerCase().replace(/[^0-9a-f]/g, '').padEnd(64, '0').slice(0, 64);
+        let s0 = (parseInt(clean.slice(0, 8), 16) ^ parseInt(clean.slice(32, 40), 16)) >>> 0;
+        let s1 = (parseInt(clean.slice(8, 16), 16) ^ parseInt(clean.slice(40, 48), 16)) >>> 0;
+        let s2 = (parseInt(clean.slice(16, 24), 16) ^ parseInt(clean.slice(48, 56), 16)) >>> 0;
+        let s3 = (parseInt(clean.slice(24, 32), 16) ^ parseInt(clean.slice(56, 64), 16)) >>> 0;
+        if ((s0 | s1 | s2 | s3) === 0) s0 = 0x9e3779b9;
+
+        return function () {
+          const result = Math.imul(rotl(Math.imul(s1, 5) >>> 0, 7), 9) >>> 0;
+          const t = (s1 << 9) >>> 0;
+          s2 ^= s0;
+          s3 ^= s1;
+          s1 ^= s2;
+          s0 ^= s3;
+          s2 ^= t;
+          s3 = rotl(s3, 11);
+          return result / 4294967296;
+        };
+      }
+
+      function hexToRgb(hex) {
+        const c = hex.replace('#', '');
+        const n = parseInt(c, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function lerpRgb(c1, c2, t) {
+        const k = Math.max(0, Math.min(1, t));
+        return [
+          Math.round(c1[0] + (c2[0] - c1[0]) * k),
+          Math.round(c1[1] + (c2[1] - c1[1]) * k),
+          Math.round(c1[2] + (c2[2] - c1[2]) * k)
+        ];
+      }
+
+      function parseRes(str) {
+        const [w, h] = str.split('x').map(Number);
+        return { w: w || 1920, h: h || 1080 };
+      }
+
+      // Smooth multi-octave noise
+      function makeNoise2D(rand) {
+        const size = 64;
+        const grid = new Float32Array(size * size);
+        for (let i = 0; i < grid.length; i++) grid[i] = rand();
+        const sample = (x, y) => {
+          const xi = Math.floor(x);
+          const yi = Math.floor(y);
+          const xf = x - xi;
+          const yf = y - yi;
+          const u = xf * xf * (3 - 2 * xf);
+          const v = yf * yf * (3 - 2 * yf);
+          const ix0 = ((xi % size) + size) % size;
+          const ix1 = (ix0 + 1) % size;
+          const iy0 = ((yi % size) + size) % size;
+          const iy1 = (iy0 + 1) % size;
+          const a = grid[iy0 * size + ix0];
+          const b = grid[iy0 * size + ix1];
+          const c = grid[iy1 * size + ix0];
+          const d = grid[iy1 * size + ix1];
+          return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v;
+        };
+        return function (x, y) {
+          return sample(x, y) * 0.62 + sample(x * 2.07 + 7.1, y * 2.07 + 3.4) * 0.28 + sample(x * 4.13 + 1.9, y * 4.13 + 9.2) * 0.1;
+        };
+      }
+
+      // Core deterministic renderer (always full richness)
+      function renderArtwork(canvas, W, H, opts) {
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const rand = createPRNG(opts.seedHex);
+        const noise = makeNoise2D(rand);
+        const pal = PALETTES[opts.palette] || PALETTES.sand;
+        const minDim = Math.min(W, H);
+
+        // Background gradient
+        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, minDim * 0.05, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+        bgGrad.addColorStop(0, pal.bg);
+        bgGrad.addColorStop(1, pal.bgDeep);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        switch (opts.mode) {
+          case 'gravel': renderGravel(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'silk': renderSilk(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'well': renderWell(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'strata': renderStrata(ctx, W, H, minDim, rand, noise, pal); break;
+          case 'snowflake': renderSnowflake(ctx, W, H, minDim, rand, pal); break;
+          case 'pollock': renderPollock(ctx, W, H, minDim, rand, pal); break;
+          case 'polytope4d': renderPolytope4D(ctx, W, H, minDim, rand, pal); break;
+          case 'quasicrystal': renderQuasicrystal(ctx, W, H, minDim, rand, pal); break;
+          case 'turing': renderTuring(ctx, W, H, minDim, rand, pal); break;
+          default: renderGravel(ctx, W, H, minDim, rand, noise, pal);
+        }
+
+        // Visual Preset Lens Transformation (distinct look per rulebook from exact same 256-bit seed)
+        applyPresetVisualLens(ctx, W, H, minDim, opts.preset, pal, rand);
+
+        // Baked subtle tactile grain (scale-normalized so preview matches 4K)
+        const grainCount = 48000;
+        const gSize = Math.max(1, W / 1400);
+        for (let i = 0; i < grainCount; i++) {
+          const gx = rand() * W;
+          const gy = rand() * H;
+          ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.028)' : 'rgba(0,0,0,0.032)';
+          ctx.fillRect(gx, gy, gSize, gSize);
+        }
+
+        // Optional Museum Plaque Footer
+        if (opts.plaque) {
+          const isPortrait = H > W * 1.2;
+          const barH = Math.max(28, Math.round(isPortrait ? Math.min(H * 0.032, 92) : H * 0.048));
+          const padX = Math.round(W * (isPortrait ? 0.045 : 0.03));
+          ctx.fillStyle = pal.plaqueBg;
+          ctx.fillRect(0, H - barH, W, barH);
+
+          ctx.strokeStyle = 'rgba(128,128,128,0.22)';
+          ctx.lineWidth = Math.max(1, W / 1400);
+          ctx.beginPath();
+          ctx.moveTo(0, H - barH);
+          ctx.lineTo(W, H - barH);
+          ctx.stroke();
+
+          const fontSize = Math.max(10, Math.round(isPortrait ? Math.min(barH * 0.25, W * 0.017) : barH * 0.34));
+          ctx.fillStyle = pal.plaqueInk;
+          ctx.font = `500 ${fontSize}px ui-monospace, 'SF Mono', Menlo, Consolas, monospace`;
+          ctx.textBaseline = 'middle';
+          const keyPrefix = `${MODE_CODES[opts.mode] || 'GRV'}-${PAL_CODES[opts.palette] || 'SND'}-${PRESET_CODES[opts.preset] || 'MNG'}`;
+          const shortSeed = opts.seedHex.slice(0, 10) + '…' + opts.seedHex.slice(-6);
+          ctx.textAlign = 'left';
+          ctx.fillText(`KEY ${keyPrefix}-${shortSeed.toUpperCase()}  ·  1 IN 2²⁵⁶`, padX, H - barH / 2);
+
+          ctx.textAlign = 'right';
+          const pLabel = (PRESETS[opts.preset] || PRESETS.meaning).label.toUpperCase();
+          ctx.fillText(`${pLabel}  ·  ${W}×${H}`, W - padX, H - barH / 2);
+        }
+      }
+
+      // Visual Preset Lens pass — visibly transforms any medium from the exact same seed
+      function applyPresetVisualLens(ctx, W, H, minDim, preset, pal, rand) {
+        if (preset === 'meaning') {
+          // Balanced gallery vignette + gentle center focus
+          const vig = ctx.createRadialGradient(W / 2, H / 2, minDim * 0.28, W / 2, H / 2, Math.max(W, H) * 0.72);
+          vig.addColorStop(0, 'rgba(255,255,255,0.04)');
+          vig.addColorStop(0.7, 'rgba(0,0,0,0)');
+          vig.addColorStop(1, 'rgba(0,0,0,0.30)');
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, W, H);
+          return;
+        }
+
+        if (preset === 'reality') {
+          // Thermodynamic patina: warm physical weight, deep edge shadow & scattered micro-dust
+          const img = ctx.getImageData(0, 0, W, H);
+          const d = img.data;
+          for (let i = 0; i < d.length; i += 4) {
+            // Subtle warm sepia-stone shift + slightly deeper contrast
+            let r = d[i] * 1.04 + 6;
+            let g = d[i + 1] * 0.99 + 1;
+            let b = d[i + 2] * 0.89 - 8;
+            // S-curve shadow weight
+            r = ((r / 255 - 0.5) * 1.18 + 0.48) * 255;
+            g = ((g / 255 - 0.5) * 1.16 + 0.47) * 255;
+            b = ((b / 255 - 0.5) * 1.15 + 0.46) * 255;
+            d[i] = Math.max(0, Math.min(255, r));
+            d[i + 1] = Math.max(0, Math.min(255, g));
+            d[i + 2] = Math.max(0, Math.min(255, b));
+          }
+          ctx.putImageData(img, 0, 0);
+
+          // Stronger dramatic lighting falloff
+          const drop = ctx.createRadialGradient(W * 0.36, H * 0.30, minDim * 0.08, W * 0.5, H * 0.52, Math.max(W, H) * 0.72);
+          drop.addColorStop(0, 'rgba(255,235,205,0.10)');
+          drop.addColorStop(0.55, 'rgba(0,0,0,0.06)');
+          drop.addColorStop(1, 'rgba(12,8,5,0.52)');
+          ctx.fillStyle = drop;
+          ctx.fillRect(0, 0, W, H);
+
+          // Organic fine surface weathering specks
+          const specks = 3200;
+          const sz = Math.max(1, W / 950);
+          for (let s = 0; s < specks; s++) {
+            ctx.fillStyle = rand() > 0.55 ? 'rgba(245,232,210,0.07)' : 'rgba(20,14,10,0.11)';
+            ctx.fillRect(rand() * W, rand() * H, sz, sz);
+          }
+          return;
+        }
+
+        if (preset === 'info') {
+          // Information Theory: high-contrast signal clarity, cool cyan tint + subtle calibration ticks
+          const img = ctx.getImageData(0, 0, W, H);
+          const d = img.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            // High-contrast crisp signal boost with slight cool shift
+            const boost = ((lum / 255 - 0.5) * 1.42 + 0.5);
+            const c = Math.max(0, Math.min(1, boost));
+            d[i] = Math.max(0, Math.min(255, (d[i] * 0.45 + c * 210 * 0.55) * 0.96));
+            d[i + 1] = Math.max(0, Math.min(255, (d[i + 1] * 0.55 + c * 242 * 0.45)));
+            d[i + 2] = Math.max(0, Math.min(255, (d[i + 2] * 0.50 + c * 255 * 0.50) + 12));
+          }
+          ctx.putImageData(img, 0, 0);
+
+          // Delicate optical calibration crosshair & degree ring
+          const cx = W / 2, cy = H / 2;
+          const rRing = minDim * 0.44;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.34)';
+          ctx.lineWidth = Math.max(1, minDim / 1050);
+          ctx.setLineDash([minDim * 0.008, minDim * 0.014]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, rRing, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 24 subtle angular ticks around the signal ring
+          for (let k = 0; k < 24; k++) {
+            const a = (k / 24) * Math.PI * 2;
+            const len = k % 6 === 0 ? minDim * 0.026 : minDim * 0.011;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * (rRing - len * 0.5), cy + Math.sin(a) * (rRing - len * 0.5));
+            ctx.lineTo(cx + Math.cos(a) * (rRing + len * 0.5), cy + Math.sin(a) * (rRing + len * 0.5));
+            ctx.stroke();
+          }
+          // Subtle inner measurement crosshair
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.18)';
+          ctx.beginPath();
+          ctx.moveTo(cx - rRing * 0.14, cy); ctx.lineTo(cx + rRing * 0.14, cy);
+          ctx.moveTo(cx, cy - rRing * 0.14); ctx.lineTo(cx, cy + rRing * 0.14);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        if (preset === 'compute') {
+          // Simulation Budget: quantized posterized color bands (finite-precision compression look)
+          const img = ctx.getImageData(0, 0, W, H);
+          const d = img.data;
+          const levels = 6; // Crisp finite-precision contour steps
+          const step = 255 / (levels - 1);
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = Math.round(d[i] / step) * step;
+            d[i + 1] = Math.round(d[i + 1] / step) * step;
+            d[i + 2] = Math.round(d[i + 2] / step) * step;
+          }
+          ctx.putImageData(img, 0, 0);
+
+          // Subtle architectural grid overlay evoking discrete compute tiling
+          const gridStep = Math.max(24, Math.round(minDim / 10));
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,255,255,0.065)';
+          ctx.lineWidth = Math.max(0.8, minDim / 1300);
+          ctx.beginPath();
+          for (let x = gridStep; x < W; x += gridStep) {
+            ctx.moveTo(x, 0); ctx.lineTo(x, H);
+          }
+          for (let y = gridStep; y < H; y += gridStep) {
+            ctx.moveTo(0, y); ctx.lineTo(W, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 1. Zen Mineral Gravel
+      function renderGravel(ctx, W, H, minDim, rand, noise, pal) {
+        const lineCount = 86;
+        const angle = (rand() - 0.5) * 0.35;
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(angle);
+        const spanW = W * 1.45;
+        const spanH = H * 1.45;
+
+        for (let i = 0; i < lineCount; i++) {
+          const baseY = -spanH / 2 + (i / lineCount) * spanH;
+          ctx.beginPath();
+          const steps = 100;
+          for (let s = 0; s <= steps; s++) {
+            const tx = s / steps;
+            const px = -spanW / 2 + tx * spanW;
+            const n = noise(tx * 4.5, (i / lineCount) * 6.5);
+            const py = baseY + (n - 0.5) * minDim * 0.09;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.085)' : 'rgba(0,0,0,0.095)';
+          ctx.lineWidth = Math.max(1.2, (spanH / lineCount) * 0.28);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const stoneCount = 1350;
+        const maxR = minDim * 0.026;
+        const lightAngle = rand() * Math.PI * 2;
+        const lx = Math.cos(lightAngle);
+        const ly = Math.sin(lightAngle);
+
+        for (let i = 0; i < stoneCount; i++) {
+          const cx = rand() * W;
+          const cy = rand() * H;
+          const sizeBias = Math.pow(rand(), 2.1);
+          const rx = minDim * 0.0038 + sizeBias * maxR;
+          const ry = rx * (0.58 + rand() * 0.42);
+          const rot = rand() * Math.PI * 2;
+          const baseColor = pal.tones[Math.floor(rand() * pal.tones.length)];
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.beginPath();
+          ctx.ellipse(lx * rx * 0.28, ly * ry * 0.28, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const verts = 9;
+          ctx.beginPath();
+          for (let v = 0; v <= verts; v++) {
+            const theta = (v / verts) * Math.PI * 2;
+            const wobble = 0.84 + (noise(cx * 0.01 + Math.cos(theta), cy * 0.01 + Math.sin(theta)) * 0.32);
+            const vx = Math.cos(theta) * rx * wobble;
+            const vy = Math.sin(theta) * ry * wobble;
+            if (v === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+
+          const g = ctx.createRadialGradient(-lx * rx * 0.3, -ly * ry * 0.3, rx * 0.1, 0, 0, rx * 1.25);
+          g.addColorStop(0, baseColor);
+          g.addColorStop(1, 'rgba(0,0,0,0.35)');
+          ctx.fillStyle = baseColor;
+          ctx.fill();
+          ctx.fillStyle = g;
+          ctx.globalAlpha = 0.36;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.restore();
+        }
+      }
+
+      // 2. Orbital Flow Silk
+      function renderSilk(ctx, W, H, minDim, rand, noise, pal) {
+        const curves = 920;
+        const steps = 115;
+        const stepLen = minDim * 0.0105;
+        const freq = 2.1 + rand() * 2.4;
+        const twist = 2.8 + rand() * 3.8;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let i = 0; i < curves; i++) {
+          let x = rand() * W;
+          let y = rand() * H;
+          const color = pal.tones[Math.floor(rand() * pal.tones.length)];
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.11 + rand() * 0.22;
+          ctx.lineWidth = Math.max(0.7, (minDim / 1100) * (0.6 + rand() * 2.4));
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let s = 0; s < steps; s++) {
+            const n = noise((x / W) * freq, (y / H) * freq);
+            const ang = n * Math.PI * twist;
+            x += Math.cos(ang) * stepLen;
+            y += Math.sin(ang) * stepLen;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 3. Spacetime Gravity Well
+      function renderWell(ctx, W, H, minDim, rand, noise, pal) {
+        const cx = W / 2 + (rand() - 0.5) * W * 0.05;
+        const cy = H / 2 + (rand() - 0.5) * H * 0.05;
+        const maxR = minDim * 0.44;
+        const holeR = minDim * (0.068 + rand() * 0.025);
+        const rings = 68;
+        const spin = (rand() - 0.5) * 1.45;
+
+        const aura = ctx.createRadialGradient(cx, cy, holeR * 0.7, cx, cy, maxR * 1.08);
+        aura.addColorStop(0, pal.tones[pal.tones.length - 1] + '44');
+        aura.addColorStop(0.28, pal.tones[0] + '18');
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, W, H);
+
+        for (let r = 1; r <= rings; r++) {
+          const t = r / rings;
+          const easedR = holeR + Math.pow(t, 1.38) * (maxR - holeR);
+          const color = pal.tones[Math.floor(rand() * pal.tones.length)];
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.28 + (1 - t) * 0.45;
+          ctx.lineWidth = Math.max(0.8, (minDim / 950) * (0.7 + Math.sin(t * Math.PI) * 1.45));
+
+          ctx.beginPath();
+          const segs = 200;
+          for (let s = 0; s <= segs; s++) {
+            const theta = (s / segs) * Math.PI * 2;
+            const n = noise(Math.cos(theta) * 2.2 + t * 3.1, Math.sin(theta) * 2.2 + t * 2.7);
+            const ripple = (n - 0.5) * minDim * 0.024 * Math.sin(t * Math.PI);
+            const angWarp = theta + spin * (1 - t) * 0.45;
+            const px = cx + Math.cos(angWarp) * (easedR + ripple);
+            const py = cy + Math.sin(angWarp) * (easedR + ripple);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = '#050608';
+        ctx.beginPath();
+        ctx.arc(cx, cy, holeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = pal.tones[pal.tones.length - 1];
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = Math.max(1.2, minDim / 650);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = pal.tones[pal.tones.length - 1];
+        ctx.beginPath();
+        ctx.arc(cx, cy - maxR, Math.max(3, minDim * 0.008), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Luminous Strata
+      function renderStrata(ctx, W, H, minDim, rand, noise, pal) {
+        const layers = 44;
+        const freqX = 1.6 + rand() * 2.1;
+        const amp = H * (0.06 + rand() * 0.07);
+
+        for (let i = 0; i < layers; i++) {
+          const t = i / layers;
+          const baseY = H * (0.04 + t * 0.96);
+          const color = pal.tones[i % pal.tones.length];
+
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          const segs = 140;
+          for (let s = 0; s <= segs; s++) {
+            const tx = s / segs;
+            const n = noise(tx * freqX + i * 0.22, t * 2.8);
+            const py = baseY + (n - 0.5) * amp * 2.1;
+            ctx.lineTo(tx * W, py);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.48 + (i % 3) * 0.14;
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.lineWidth = Math.max(0.8, minDim / 1200);
+          ctx.globalAlpha = 0.5;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 5. Dendritic Snowflake (Unique 6-Fold Crystal)
+      function renderSnowflake(ctx, W, H, minDim, rand, pal) {
+        const cx = W / 2;
+        const cy = H / 2;
+        const maxR = minDim * 0.41;
+
+        // Soft glowing core halo
+        const halo = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, maxR * 1.15);
+        halo.addColorStop(0, pal.tones[0] + '44');
+        halo.addColorStop(0.55, pal.tones[1] + '18');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, H);
+
+        // Pre-generate unique arm recipe from the 256-bit seed
+        const nodeCount = 12 + Math.floor(rand() * 8);
+        const branchNodes = [];
+        for (let i = 0; i < nodeCount; i++) {
+          const frac = 0.12 + (i / nodeCount) * 0.84;
+          branchNodes.push({
+            frac,
+            len: maxR * (0.06 + (1 - Math.abs(frac - 0.48) * 1.35) * 0.28 * (0.55 + rand() * 0.9)),
+            angle: (Math.PI / 3) * (0.78 + rand() * 0.42),
+            sub: rand() > 0.32,
+            subFrac: 0.35 + rand() * 0.4,
+            plate: rand() > 0.65,
+            plateR: maxR * (0.022 + rand() * 0.032),
+            color: pal.tones[Math.floor(rand() * pal.tones.length)]
+          });
+        }
+
+        const corePoly = (r, color, alpha, lw) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI) / 3;
+            const px = cx + Math.cos(a) * r;
+            const py = cy + Math.sin(a) * r;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Inner hexagonal growth rings
+        for (let ring = 0; ring < 3; ring++) {
+          corePoly(maxR * (0.09 + ring * (0.08 + rand() * 0.06)), pal.tones[ring % pal.tones.length], 0.42, Math.max(1.2, minDim / 550));
+        }
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const rotOffset = rand() * Math.PI * 2;
+
+        for (let arm = 0; arm < 6; arm++) {
+          ctx.save();
+          ctx.rotate(rotOffset + (arm * Math.PI) / 3);
+
+          // Main spine
+          const spineW = Math.max(1.8, minDim / 260);
+          ctx.strokeStyle = pal.tones[0];
+          ctx.globalAlpha = 0.88;
+          ctx.lineWidth = spineW;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(maxR, 0);
+          ctx.stroke();
+
+          // Symmetric side branches along each arm
+          for (const b of branchNodes) {
+            const bx = b.frac * maxR;
+            const bl = Math.max(minDim * 0.015, b.len);
+
+            for (const dir of [-1, 1]) {
+              const ex = bx + Math.cos(b.angle) * bl;
+              const ey = dir * Math.sin(b.angle) * bl;
+
+              ctx.strokeStyle = b.color;
+              ctx.globalAlpha = 0.65;
+              ctx.lineWidth = Math.max(1, spineW * 0.56);
+              ctx.beginPath();
+              ctx.moveTo(bx, 0);
+              ctx.lineTo(ex, ey);
+              ctx.stroke();
+
+              // Tertiary frost needles
+              if (b.sub) {
+                const mx = bx + Math.cos(b.angle) * bl * b.subFrac;
+                const my = dir * Math.sin(b.angle) * bl * b.subFrac;
+                const sl = bl * 0.44;
+                ctx.lineWidth = Math.max(0.7, spineW * 0.34);
+                ctx.globalAlpha = 0.48;
+                ctx.beginPath();
+                ctx.moveTo(mx, my);
+                ctx.lineTo(mx + sl * 0.86, my + dir * sl * 0.5);
+                ctx.moveTo(mx, my);
+                ctx.lineTo(mx + sl * 0.35, my - dir * sl * 0.65);
+                ctx.stroke();
+              }
+
+              // Hexagonal tip plate
+              if (b.plate) {
+                ctx.fillStyle = b.color;
+                ctx.globalAlpha = 0.25;
+                ctx.beginPath();
+                for (let h = 0; h < 6; h++) {
+                  const ha = (h * Math.PI) / 3;
+                  const hx = ex + Math.cos(ha) * b.plateR * 0.55;
+                  const hy = ey + Math.sin(ha) * b.plateR * 0.55;
+                  if (h === 0) ctx.moveTo(hx, hy);
+                  else ctx.lineTo(hx, hy);
+                }
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Subtle falling crystalline dust motes
+        for (let d = 0; d < 160; d++) {
+          const rx = rand() * W;
+          const ry = rand() * H;
+          const rr = Math.max(0.8, (minDim / 900) * (0.6 + rand() * 2.1));
+          ctx.fillStyle = pal.tones[Math.floor(rand() * pal.tones.length)];
+          ctx.globalAlpha = 0.12 + rand() * 0.28;
+          ctx.beginPath();
+          ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 6. Action Drip Field (Jackson Pollock-inspired)
+      function renderPollock(ctx, W, H, minDim, rand, pal) {
+        const strokeLayers = 78;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let layer = 0; layer < strokeLayers; layer++) {
+          const color = pal.tones[Math.floor(rand() * pal.tones.length)];
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+
+          // Sweeping arm arc driven by momentum + random acceleration
+          let x = rand() * W;
+          let y = rand() * H;
+          let vx = (rand() - 0.5) * minDim * 0.08;
+          let vy = (rand() - 0.5) * minDim * 0.08;
+          const steps = 28 + Math.floor(rand() * 44);
+          let baseW = (minDim / 900) * (1.2 + Math.pow(rand(), 1.8) * 9.5);
+
+          for (let s = 0; s < steps; s++) {
+            const ax = (rand() - 0.5) * minDim * 0.025;
+            const ay = (rand() - 0.5) * minDim * 0.025;
+            vx = vx * 0.92 + ax;
+            vy = vy * 0.92 + ay;
+            const nx = x + vx;
+            const ny = y + vy;
+            const speed = Math.hypot(vx, vy);
+            const width = Math.max(0.7, baseW * (1.35 - Math.min(0.95, speed / (minDim * 0.1))));
+
+            ctx.globalAlpha = 0.72 + rand() * 0.24;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(nx, ny);
+            ctx.stroke();
+
+            // Gravity paint pooling & flicked droplets along the arc
+            if (rand() > 0.62) {
+              const dr = width * (0.45 + rand() * 1.1);
+              ctx.beginPath();
+              ctx.arc(x + (rand() - 0.5) * width * 1.4, y + (rand() - 0.5) * width * 1.4, dr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (rand() > 0.78) {
+              const splatDist = (rand() * 0.6 + 0.15) * minDim * 0.06;
+              const ang = Math.atan2(vy, vx) + (rand() - 0.5) * 1.2;
+              const sx = x + Math.cos(ang) * splatDist;
+              const sy = y + Math.sin(ang) * splatDist;
+              ctx.beginPath();
+              ctx.arc(sx, sy, Math.max(0.8, baseW * (0.18 + rand() * 0.35)), 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            x = nx;
+            y = ny;
+          }
+        }
+        ctx.restore();
+      }
+
+      // 7. 4D Polytope Shadow (6-plane SO(4) Tesseract + Constellation)
+      function renderPolytope4D(ctx, W, H, minDim, rand, pal) {
+        const cx = W / 2;
+        const cy = H / 2;
+        const scale = minDim * 0.62;
+        const angles = Array.from({ length: 6 }, () => rand() * Math.PI * 2);
+
+        const rotate4D = (p) => {
+          let [x, y, z, w] = p;
+          let c, s, nx, ny, nz, nw;
+          c = Math.cos(angles[0]); s = Math.sin(angles[0]); nx = x * c - y * s; ny = x * s + y * c; x = nx; y = ny;
+          c = Math.cos(angles[1]); s = Math.sin(angles[1]); nx = x * c - z * s; nz = x * s + z * c; x = nx; z = nz;
+          c = Math.cos(angles[2]); s = Math.sin(angles[2]); nx = x * c - w * s; nw = x * s + w * c; x = nx; w = nw;
+          c = Math.cos(angles[3]); s = Math.sin(angles[3]); ny = y * c - z * s; nz = y * s + z * c; y = ny; z = nz;
+          c = Math.cos(angles[4]); s = Math.sin(angles[4]); ny = y * c - w * s; nw = y * s + w * c; y = ny; w = nw;
+          c = Math.cos(angles[5]); s = Math.sin(angles[5]); nz = z * c - w * s; nw = z * s + w * c; z = nz; w = nw;
+          return [x, y, z, w];
+        };
+
+        const project = (p) => {
+          const rp = rotate4D(p);
+          const wf = 1 / (2.7 - rp[3]);
+          const x3 = rp[0] * wf * 1.85;
+          const y3 = rp[1] * wf * 1.85;
+          const z3 = rp[2] * wf * 1.85;
+          const zf = 1 / (3.1 - z3);
+          return { x: cx + x3 * zf * scale, y: cy + y3 * zf * scale, depth: rp[3] + z3 * 0.4, r: Math.max(1.2, wf * zf * minDim * 0.014) };
+        };
+
+        // Tesseract frame
+        const verts = [];
+        for (let i = 0; i < 16; i++) {
+          verts.push([
+            ((i & 1) ? 1 : -1) * 0.85,
+            ((i & 2) ? 1 : -1) * 0.85,
+            ((i & 4) ? 1 : -1) * 0.85,
+            ((i & 8) ? 1 : -1) * 0.85
+          ]);
+        }
+        const tProj = verts.map(project);
+
+        // Ambient 4D glow
+        const glow = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, minDim * 0.56);
+        glow.addColorStop(0, pal.tones[0] + '33');
+        glow.addColorStop(0.5, pal.tones[1] + '14');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Inner seed-driven 4D hypersphere nodes
+        const extraPts = [];
+        for (let i = 0; i < 64; i++) {
+          let x = rand() * 2 - 1, y = rand() * 2 - 1, z = rand() * 2 - 1, w = rand() * 2 - 1;
+          const n = Math.hypot(x, y, z, w) || 1;
+          const rad = 0.55 + rand() * 0.65;
+          extraPts.push(project([(x / n) * rad, (y / n) * rad, (z / n) * rad, (w / n) * rad]));
+        }
+
+        // Draw crystalline web between inner nodes
+        ctx.save();
+        for (let i = 0; i < extraPts.length; i++) {
+          for (let j = i + 1; j < extraPts.length; j++) {
+            const d = Math.hypot(extraPts[i].x - extraPts[j].x, extraPts[i].y - extraPts[j].y);
+            if (d < minDim * 0.19) {
+              ctx.strokeStyle = pal.tones[(i + j) % pal.tones.length];
+              ctx.globalAlpha = (1 - d / (minDim * 0.19)) * 0.34;
+              ctx.lineWidth = Math.max(0.7, minDim / 1100);
+              ctx.beginPath();
+              ctx.moveTo(extraPts[i].x, extraPts[i].y);
+              ctx.lineTo(extraPts[j].x, extraPts[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw tesseract edges
+        for (let i = 0; i < 16; i++) {
+          for (let j = i + 1; j < 16; j++) {
+            const diff = i ^ j;
+            if (diff && (diff & (diff - 1)) === 0) {
+              ctx.strokeStyle = pal.tones[0];
+              ctx.globalAlpha = 0.62;
+              ctx.lineWidth = Math.max(1.2, minDim / 520);
+              ctx.beginPath();
+              ctx.moveTo(tProj[i].x, tProj[i].y);
+              ctx.lineTo(tProj[j].x, tProj[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Depth-sorted glowing vertices
+        const allNodes = [...tProj, ...extraPts].sort((a, b) => a.depth - b.depth);
+        for (let k = 0; k < allNodes.length; k++) {
+          const p = allNodes[k];
+          const col = pal.tones[k % pal.tones.length];
+          const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.1);
+          rg.addColorStop(0, '#ffffff');
+          rg.addColorStop(0.32, col);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 3.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 8. Quasicrystal (Aperiodic Wave Interference — Never Repeats!)
+      function renderQuasicrystal(ctx, W, H, minDim, rand, pal) {
+        const bufW = Math.min(W, 640);
+        const bufH = Math.max(1, Math.round(bufW * (H / W)));
+        const off = document.createElement('canvas');
+        off.width = bufW;
+        off.height = bufH;
+        const octx = off.getContext('2d');
+        const img = octx.createImageData(bufW, bufH);
+        const data = img.data;
+
+        const symmetry = [5, 7, 9, 11][Math.floor(rand() * 4)];
+        const freq = 26 + rand() * 20;
+        const phaseOffset = rand() * Math.PI * 2;
+        const twist = rand() * Math.PI * 2;
+        const c0 = hexToRgb(pal.bgDeep);
+        const c1 = hexToRgb(pal.tones[0]);
+        const c2 = hexToRgb(pal.tones[1]);
+        const c3 = hexToRgb(pal.tones[pal.tones.length - 1]);
+
+        const waves = [];
+        for (let k = 0; k < symmetry; k++) {
+          const ang = twist + (k * Math.PI) / symmetry;
+          waves.push({
+            kx: Math.cos(ang) * freq,
+            ky: Math.sin(ang) * freq,
+            ph: phaseOffset + rand() * 0.4
+          });
+        }
+
+        const scaleX = bufW / bufH;
+        for (let y = 0; y < bufH; y++) {
+          const ny = (y / bufH - 0.5) * 2;
+          for (let x = 0; x < bufW; x++) {
+            const nx = (x / bufW - 0.5) * 2 * scaleX;
+            let sum = 0;
+            for (let k = 0; k < waves.length; k++) {
+              sum += Math.cos(nx * waves[k].kx + ny * waves[k].ky + waves[k].ph);
+            }
+            const v = (sum / symmetry + 1) * 0.5;
+            // Crisp jewel-like contour shaping
+            const edge = Math.pow(Math.abs(Math.sin(v * Math.PI * 2.2)), 0.72);
+            let rgb;
+            if (edge < 0.45) rgb = lerpRgb(c0, c2, edge / 0.45);
+            else if (edge < 0.8) rgb = lerpRgb(c2, c1, (edge - 0.45) / 0.35);
+            else rgb = lerpRgb(c1, c3, (edge - 0.8) / 0.2);
+
+            const idx = (y * bufW + x) * 4;
+            data[idx] = rgb[0];
+            data[idx + 1] = rgb[1];
+            data[idx + 2] = rgb[2];
+            data[idx + 3] = 255;
+          }
+        }
+        octx.putImageData(img, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, 0, 0, W, H);
+      }
+
+      // 9. Turing Morphogenesis (Edge-of-Order Organic Coral)
+      function renderTuring(ctx, W, H, minDim, rand, pal) {
+        const size = 132;
+        const n = size * size;
+        let a = new Float32Array(n).fill(1);
+        let b = new Float32Array(n).fill(0);
+        let nextA = new Float32Array(n);
+        let nextB = new Float32Array(n);
+
+        // Seed organic coral nuclei directly from the 256-bit PRNG
+        const seeds = 16 + Math.floor(rand() * 14);
+        for (let s = 0; s < seeds; s++) {
+          const sx = 10 + Math.floor(rand() * (size - 20));
+          const sy = 10 + Math.floor(rand() * (size - 20));
+          const r = 3 + Math.floor(rand() * 5);
+          for (let dy = -r; dy <= r; dy++) {
+            for (let dx = -r; dx <= r; dx++) {
+              if (dx * dx + dy * dy <= r * r) {
+                const idx = ((sy + dy + size) % size) * size + ((sx + dx + size) % size);
+                b[idx] = 1;
+              }
+            }
+          }
+        }
+
+        // Gray-Scott reaction-diffusion presets along the coral/labyrinth regime
+        const regimes = [
+          { f: 0.037, k: 0.060 },
+          { f: 0.055, k: 0.062 },
+          { f: 0.029, k: 0.057 },
+          { f: 0.042, k: 0.060 }
+        ];
+        const reg = regimes[Math.floor(rand() * regimes.length)];
+        const f = reg.f + (rand() - 0.5) * 0.002;
+        const k = reg.k + (rand() - 0.5) * 0.001;
+        const dA = 1.0;
+        const dB = 0.5;
+        const iters = 1100;
+
+        for (let t = 0; t < iters; t++) {
+          for (let y = 0; y < size; y++) {
+            const ym = ((y - 1 + size) % size) * size;
+            const y0 = y * size;
+            const yp = ((y + 1) % size) * size;
+            for (let x = 0; x < size; x++) {
+              const xm = (x - 1 + size) % size;
+              const xp = (x + 1) % size;
+              const i = y0 + x;
+              const va = a[i];
+              const vb = b[i];
+
+              const lapA =
+                (a[y0 + xm] + a[y0 + xp] + a[ym + x] + a[yp + x]) * 0.2 +
+                (a[ym + xm] + a[ym + xp] + a[yp + xm] + a[yp + xp]) * 0.05 - va;
+              const lapB =
+                (b[y0 + xm] + b[y0 + xp] + b[ym + x] + b[yp + x]) * 0.2 +
+                (b[ym + xm] + b[ym + xp] + b[yp + xm] + b[yp + xp]) * 0.05 - vb;
+
+              const ab2 = va * vb * vb;
+              nextA[i] = Math.max(0, Math.min(1, va + (dA * lapA - ab2 + f * (1 - va))));
+              nextB[i] = Math.max(0, Math.min(1, vb + (dB * lapB + ab2 - (k + f) * vb)));
+            }
+          }
+          const tmpA = a; a = nextA; nextA = tmpA;
+          const tmpB = b; b = nextB; nextB = tmpB;
+        }
+
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const img = octx.createImageData(size, size);
+        const data = img.data;
+
+        const cBg = hexToRgb(pal.bgDeep);
+        const cMid = hexToRgb(pal.tones[2]);
+        const cHi = hexToRgb(pal.tones[0]);
+        const cEdge = hexToRgb(pal.tones[pal.tones.length - 1]);
+
+        for (let i = 0; i < n; i++) {
+          const v = Math.max(0, Math.min(1, (b[i] * 2.4)));
+          let rgb;
+          if (v < 0.25) rgb = lerpRgb(cBg, cMid, v / 0.25);
+          else if (v < 0.72) rgb = lerpRgb(cMid, cHi, (v - 0.25) / 0.47);
+          else rgb = lerpRgb(cHi, cEdge, (v - 0.72) / 0.28);
+
+          const p = i * 4;
+          data[p] = rgb[0];
+          data[p + 1] = rgb[1];
+          data[p + 2] = rgb[2];
+          data[p + 3] = 255;
+        }
+        octx.putImageData(img, 0, 0);
+
+        // Cover-fill smoothly onto target canvas (keeps ridges balanced on 16:9 or 1:1)
+        const scale = Math.max(W / size, H / size);
+        const dw = size * scale;
+        const dh = size * scale;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      }
+
+      // Render Preview
+      function updatePreview() {
+        const target = parseRes(state.res);
+        const aspect = target.w / target.h;
+        const previewW = aspect >= 1 ? 1120 : Math.round(840 * aspect);
+        const previewH = Math.round(previewW / aspect);
+
+        renderArtwork(previewCanvas, previewW, previewH, state);
+
+        seedInput.value = buildFullKey(state);
+        modeSelect.value = state.mode;
+        paletteSelect.value = state.palette;
+        presetSelect.value = state.preset;
+        const m = MODES[state.mode] || MODES.gravel;
+        modeDesc.textContent = m.desc;
+        const p = PRESETS[state.preset] || PRESETS.meaning;
+        presetDesc.textContent = p.desc;
+        presetCallout.innerHTML = `Preset Lens: <span class="text-sky-300 font-medium">${p.label}</span>`;
+        previewMeta.textContent = `Preview ${previewW}×${previewH}  ·  Export ${target.w}×${target.h}  ·  Seed Space 2²⁵⁶`;
+      }
+
+      // High-Res PNG Export
+      function exportHighRes() {
+        const target = parseRes(state.res);
+        renderOverlayText.textContent = `Rendering ${target.w} × ${target.h} PNG from seed…`;
+        renderOverlay.style.opacity = '1';
+
+        setTimeout(() => {
+          const off = document.createElement('canvas');
+          renderArtwork(off, target.w, target.h, state);
+          const tag = state.seedHex.slice(0, 8);
+          const filename = `unrepeatable-${MODE_CODES[state.mode]}-${PAL_CODES[state.palette]}-${PRESET_CODES[state.preset]}-${target.w}x${target.h}-${tag}.png`;
+
+          const finalizeExport = (blob, url) => {
+            window.__lastExportBlob = blob;
+            window.__lastExportFilename = filename;
+            if (window.__lastExportUrl) {
+              try { URL.revokeObjectURL(window.__lastExportUrl); } catch (e) {}
+            }
+            window.__lastExportUrl = url;
+
+            exportModalImg.src = url;
+            exportModalMeta.textContent = `${target.w} × ${target.h} PNG  ·  ${MODE_CODES[state.mode]}-${PAL_CODES[state.palette]}-${PRESET_CODES[state.preset]}-${tag.toUpperCase()}`;
+            exportDownloadLink.href = url;
+            exportDownloadLink.download = filename;
+            exportModal.classList.remove('hidden');
+            renderOverlay.style.opacity = '0';
+            showToast(`Ready: ${target.w} × ${target.h} PNG`);
+          };
+
+          if (off.toBlob) {
+            off.toBlob((blob) => {
+              if (blob) {
+                finalizeExport(blob, URL.createObjectURL(blob));
+              } else {
+                const du = off.toDataURL('image/png');
+                finalizeExport(null, du);
+              }
+            }, 'image/png');
+          } else {
+            const du = off.toDataURL('image/png');
+            finalizeExport(null, du);
+          }
+        }, 60);
+      }
+
+      // Listeners
+      btnGenerate.addEventListener('click', () => {
+        state.seedHex = generateSeedHex();
+        updatePreview();
+      });
+
+      btnExport.addEventListener('click', exportHighRes);
+
+      btnCopySeed.addEventListener('click', () => {
+        const text = buildFullKey(state);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Full key copied')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Full key copied');
+        } catch (err) {
+          showToast('Copy unavailable');
+        }
+        document.body.removeChild(ta);
+      }
+
+      btnApplySeed.addEventListener('click', () => {
+        const parsed = parseFullKey(seedInput.value);
+        if (!parsed) {
+          showToast('Enter a valid key or hex seed');
+          return;
+        }
+        state.mode = parsed.mode;
+        state.palette = parsed.palette;
+        state.preset = parsed.preset;
+        state.seedHex = parsed.seedHex;
+        updatePreview();
+        showToast('Restored exact artwork from key');
+      });
+
+      modeSelect.addEventListener('change', () => { state.mode = modeSelect.value; updatePreview(); });
+      paletteSelect.addEventListener('change', () => { state.palette = paletteSelect.value; updatePreview(); });
+      presetSelect.addEventListener('change', () => { state.preset = presetSelect.value; updatePreview(); });
+      resSelect.addEventListener('change', () => { state.res = resSelect.value; updatePreview(); });
+      plaqueToggle.addEventListener('change', () => { state.plaque = plaqueToggle.checked; updatePreview(); });
+
+      btnShareSave.addEventListener('click', async () => {
+        const blob = window.__lastExportBlob;
+        const filename = window.__lastExportFilename || 'unrepeatable.png';
+        if (blob && navigator.share && navigator.canShare) {
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'Unrepeatable Studio Artwork' });
+              showToast('Shared / saved!');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        // Fallback: trigger standard link click
+        if (exportDownloadLink.href) {
+          exportDownloadLink.click();
+          showToast('Opened download — or open file in Safari');
+        }
+      });
+
+      btnCloseModal.addEventListener('click', () => {
+        exportModal.classList.add('hidden');
+      });
+
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) exportModal.classList.add('hidden');
+      });
+
+      // Init
+      state.seedHex = generateSeedHex();
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>
