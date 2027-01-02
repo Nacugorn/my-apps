@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Resonance Studio — Live Math ↔ Sound Lab</title>
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: #0b1019;
+      --surface-2: #111827;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 55%, #ec4899 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .transport {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, select, input[type="number"] {
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { background: #1a2438; border-color: #475569; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-primary:hover { background: linear-gradient(135deg, #38bdf8, #818cf8); }
+
+    .btn-primary.playing {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    /* Quick Preset Strip */
+    .preset-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: thin;
+    }
+
+    .pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill:hover { color: var(--ink); border-color: var(--border-strong); }
+    .pill.active {
+      color: #05070c;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+    }
+
+    /* Formula banner above stage */
+    .formula-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #070b13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .formula-text {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #7dd3fc;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .formula-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-right: 6px;
+    }
+
+    /* Canvases */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #03050a;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 370px;
+    }
+
+    @media (max-width: 600px) {
+      #mainCanvas { height: 290px; }
+    }
+
+    .canvas-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(5, 7, 12, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+
+    .canvas-badge.right {
+      left: auto;
+      right: 10px;
+      font-family: var(--mono);
+      color: var(--ok);
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .scope-grid { grid-template-columns: 1fr; }
+    }
+
+    .scope-box {
+      position: relative;
+      background: #03050a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .scope-label {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--dim);
+      pointer-events: none;
+    }
+
+    .scope-box canvas {
+      display: block;
+      width: 100%;
+      height: 92px;
+    }
+
+    /* Telemetry row */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .metric {
+      background: #070b13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--dim);
+      margin-bottom: 2px;
+    }
+
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls panel */
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field-head-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-val {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      background: #070b13;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .desc {
+      margin: 6px 0 0;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .mapping-box {
+      background: #070b13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+
+    .mapping-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.55);
+      font-size: 0.74rem;
+    }
+
+    .mapping-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .mapping-row:first-child { padding-top: 0; }
+    .mapping-k { color: var(--muted); font-family: var(--mono); }
+    .mapping-v { color: #c4b5fd; text-align: right; font-weight: 600; }
+
+    .btn-info {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.1);
+      color: #7dd3fc;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .btn-info:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #070b13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+
+    .vol-wrap input[type="range"] {
+      width: 78px;
+    }
+
+    .voice-chip {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+    }
+
+    /* Info Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .modal-body code, .mono {
+      font-family: var(--mono);
+      background: #070b13;
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+    }
+
+    .modal-body p { margin: 0 0 10px; }
+    .modal-body p:last-child { margin-bottom: 0; }
+    .modal-body strong { color: #f8fafc; }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--dim);
+      text-align: center;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round">
+            <path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 4-5 5-2" />
+            <circle cx="12" cy="12" r="2.2" fill="white" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <h1>Resonance Studio</h1>
+          <p>100% offline · Live Math ↔ Sound synthesis</p>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="btnPlay" class="btn btn-primary" type="button">▶ Play Audio</button>
+        <div class="vol-wrap">
+          <button id="btnMute" class="btn btn-sm" type="button" style="border:none;background:transparent;padding:2px 4px;" title="Mute / Unmute">🔊</button>
+          <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Master volume" />
+        </div>
+        <button id="btnReset" class="btn btn-sm" type="button" title="Reset current preset">↺ Reset</button>
+      </div>
+    </header>
+
+    <div class="preset-pills" id="presetPills" role="tablist" aria-label="Presets"></div>
+
+    <main class="layout">
+      <!-- Left: Visual + Live Sound Math -->
+      <section class="card">
+        <div class="formula-bar">
+          <div class="formula-text"><span class="formula-tag">Equation</span><span id="formulaReadout"></span></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="voiceBadge" class="voice-chip"></span>
+            <button id="btnFormulaInfo" class="btn-info" type="button" aria-label="Explain math and sound">?</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="mainCanvas"></canvas>
+          <div id="canvasModeLabel" class="canvas-badge"></div>
+          <div id="canvasStatusLabel" class="canvas-badge right">PREVIEW · PRESS PLAY</div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope-box">
+            <span class="scope-label">Waveform · y(t) Time Domain</span>
+            <canvas id="waveCanvas"></canvas>
+          </div>
+          <div class="scope-box">
+            <span class="scope-label">Spectrum · |Y(f)| Frequencies</span>
+            <canvas id="specCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label" id="mLabel0">Metric 1</div>
+            <div class="metric-val" id="mVal0">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" id="mLabel1">Metric 2</div>
+            <div class="metric-val" id="mVal1">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" id="mLabel2">Primary Pitch</div>
+            <div class="metric-val" id="mVal2">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" id="mLabel3">Event / Ratio</div>
+            <div class="metric-val" id="mVal3">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Controls & Math-to-Sound Mapping -->
+      <aside class="panel-stack">
+        <div class="card">
+          <div class="field-head">
+            <div class="field-head-left">
+              <label for="presetSelect" class="field-label">Phenomenon Preset</label>
+              <button class="btn-info" type="button" data-info="preset" aria-label="Preset info">?</button>
+            </div>
+          </div>
+          <select id="presetSelect">
+            <option value="shepard">Shepard Tone (Endless Rising Illusion)</option>
+            <option value="zeta">Riemann Zeta Critical Line (Music of the Primes)</option>
+            <option value="chladni">Chladni &amp; Lissajous Resonance (Standing Waves)</option>
+            <option value="primes">Prime Gaps &amp; Sacks Spiral (Percussive Primes)</option>
+            <option value="collatz">Collatz 3n+1 Hailstones (Orbit Arpeggiator)</option>
+            <option value="lorenz">Lorenz Strange Attractor (Chaos Organ)</option>
+            <option value="phi">Golden Angle Phyllotaxis (φ Polyrhythm)</option>
+          </select>
+          <p id="presetDesc" class="desc"></p>
+        </div>
+
+        <div class="card">
+          <div class="field-head">
+            <div class="field-head-left">
+              <label for="speedSlider" class="field-label" id="speedLabel">Sweep Speed</label>
+              <button class="btn-info" type="button" data-info="controls" aria-label="Controls info">?</button>
+            </div>
+            <span class="field-val" id="speedVal">1.00×</span>
+          </div>
+          <input id="speedSlider" type="range" min="0.2" max="2.5" step="0.05" value="1.0" />
+
+          <div style="margin-top:12px;">
+            <div class="field-head">
+              <label for="paramSlider" class="field-label" id="paramLabel">Parameter</label>
+              <span class="field-val" id="paramVal">—</span>
+            </div>
+            <input id="paramSlider" type="range" min="1" max="10" step="1" value="5" />
+          </div>
+
+          <div id="param2Wrap" style="margin-top:12px; display:none;">
+            <div class="field-head">
+              <label for="param2Slider" class="field-label" id="param2Label">Parameter 2</label>
+              <span class="field-val" id="param2Val">—</span>
+            </div>
+            <input id="param2Slider" type="range" min="1" max="10" step="1" value="3" />
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="field-head">
+              <label for="tuningSelect" class="field-label">Pitch Mapping</label>
+              <button class="btn-info" type="button" data-info="tuning" aria-label="Tuning info">?</button>
+            </div>
+            <select id="tuningSelect">
+              <option value="raw">Pure Math (Raw Unquantized Frequency)</option>
+              <option value="pentatonic">Musical Scale (D Minor Pentatonic)</option>
+            </select>
+          </div>
+
+          <div id="seedRow" class="row-2" style="margin-top:10px; display:none;">
+            <div>
+              <label for="seedInput" class="field-label" style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:4px;">Start Integer n</label>
+              <input id="seedInput" type="number" min="2" max="99999" value="27" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button id="btnRandSeed" class="btn btn-sm" type="button" style="width:100%;height:35px;">🎲 Random Seed</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field-head">
+            <div class="field-head-left">
+              <span class="field-label">Live Math ↔ Sound Bridge</span>
+              <button class="btn-info" type="button" data-info="bridge" aria-label="Bridge info">?</button>
+            </div>
+          </div>
+          <div id="mappingBox" class="mapping-box"></div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="hint">Tip: Press <span class="mono">Space</span> to play/pause audio · Every oscillator, waveform, and spectrum is synthesized locally in your browser.</div>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="infoTitle" class="modal-title"></h2>
+        <button id="btnCloseModal" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <div id="infoBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // Preset Metadata & Math/Sound Documentation
+      // ============================================================
+      const PENTATONIC = [0, 3, 5, 7, 10]; // D minor pentatonic semitones
+
+      function quantizeFreq(freq, mode) {
+        if (mode !== 'pentatonic') return freq;
+        const clamped = Math.max(55, Math.min(2400, freq));
+        const midi = 69 + 12 * Math.log2(clamped / 440);
+        const rel = midi - 50; // D3 root
+        const oct = Math.floor(rel / 12);
+        const deg = ((rel % 12) + 12) % 12;
+        let best = PENTATONIC[0], bestDist = 99;
+        for (const p of PENTATONIC) {
+          const d = Math.min(Math.abs(deg - p), 12 - Math.abs(deg - p));
+          if (d < bestDist) { bestDist = d; best = p; }
+        }
+        const qMidi = 50 + oct * 12 + best;
+        return 440 * Math.pow(2, (qMidi - 69) / 12);
+      }
+
+      const PRESETS = {
+        shepard: {
+          short: 'Shepard Tone',
+          name: 'Shepard Tone (Endless Rising Illusion)',
+          voice: '8-Layer Octave Stack',
+          formula: 'S(t) = Σ W(log₂ fₖ) · sin(2π fₖ t),  fₖ = f₀ · 2^(k + u(t))',
+          desc: 'An auditory barber’s pole: 8 pure octaves glide endlessly upward while a bell-shaped Gaussian volume curve fades new low octaves in and old high octaves out.',
+          speedLabel: 'Glide Speed',
+          paramLabel: 'Octave Tilt / Direction',
+          paramMin: -10, paramMax: 10, paramStep: 1, paramDefault: 6,
+          paramFormat: v => v === 0 ? 'Frozen (0)' : (v > 0 ? `Rising (+${v})` : `Falling (${v})`),
+          mappings: [
+            ['log₂(fₖ)', 'Vertical position on barber-pole ribbon'],
+            ['W(x) = e^(-x²/2σ²)', 'Volume fade-in/out & bell curve overlay'],
+            ['u(t) mod 1', 'Seamless octave wrap (zero reset click)']
+          ],
+          info: `
+            <p><strong>Why it sounds like it rises forever:</strong> You’re hearing 8 oscillators spaced exactly <strong>1 octave apart</strong> (ratios 1:2:4:8…). Each voice glides upward continuously in pitch, wrapped modulo 1 octave.</p>
+            <p><strong>The math trick:</strong> Every voice’s gain is multiplied by a fixed <strong>Gaussian bell curve</strong> centered around <code>~280 Hz</code>. As the highest voice leaves hearing range it fades to zero, while a brand-new low voice quietly enters from silence—so the pitch <em>class</em> always climbs even though the average center frequency never moves.</p>
+            <p>Slide <strong>Octave Tilt / Direction</strong> negative to hear it fall forever, or set it to <code>0</code> to freeze the chord.</p>
+          `
+        },
+        zeta: {
+          short: 'Riemann Zeta',
+          name: 'Riemann Zeta Critical Line (Music of the Primes)',
+          voice: 'Drone + FM Zero Chimes',
+          formula: 'ζ(½ + it) = η(½ + it) / (1 − 2^(½ − it))  [Borwein N=54]',
+          desc: 'Unrolls the knots along the critical line s = ½ + it. Every time the curve pinches through zero, a crystalline FM chime fires with a subtle phase-snap.',
+          speedLabel: 'Sweep Rate (dt)',
+          paramLabel: 'Base Drone Pitch (Hz)',
+          paramMin: 70, paramMax: 220, paramStep: 5, paramDefault: 110,
+          paramFormat: v => `${v} Hz`,
+          mappings: [
+            ['|ζ(½ + it)|', 'Unrolled wave height & drone loudness/filter'],
+            ['arg ζ(½ + it)', 'Mini complex-plane knot angle & detune'],
+            ['ζ(½ + it) ≈ 0', 'FM bell chime + golden flash marker']
+          ],
+          info: `
+            <p><strong>Real offline zeta math:</strong> Evaluated directly in the browser using Borwein’s exact alternating-series acceleration (<code>BigInt</code> weights, <code>N = 54</code>) along <code>s = ½ + it</code> from <code>t = 10</code> to <code>t = 105</code>.</p>
+            <p><strong>Why zeros sound eerie:</strong> Riemann’s explicit formula turns non-trivial zeros into resonant frequencies whose interference builds the primes. Unlike a guitar string’s even overtones, the spacing between zeros shrinks like <code>2π / ln(t / 2π)</code> and repels nearby zeros—producing a glassy, bell-like pulse.</p>
+            <p>Watch the <strong>mini knot orb</strong> in the upper-right: every time its tail whips right through the crosshair center, you hear the chime fire.</p>
+          `
+        },
+        chladni: {
+          short: 'Chladni & Lissajous',
+          name: 'Chladni & Lissajous Resonance',
+          voice: 'Dual Harmonic Ratio',
+          formula: 'z(x,y) = cos(nπx)cos(mπy) − cos(mπx)cos(nπy) = 0',
+          desc: 'The literal physics of sound: two oscillators tuned to exact integer ratios (m : n) carve live sand-plate nodal lines and a synced Lissajous figure.',
+          speedLabel: 'Harmonic Motion / Breath',
+          paramLabel: 'Vertical Mode (n)',
+          paramMin: 1, paramMax: 9, paramStep: 1, paramDefault: 3,
+          paramFormat: v => `n = ${v}`,
+          param2Label: 'Horizontal Mode (m)',
+          param2Min: 1, param2Max: 9, param2Step: 1, param2Default: 5,
+          param2Format: v => `m = ${v}`,
+          mappings: [
+            ['m : n ratio', 'Exact musical interval between two voices'],
+            ['|z(x,y)| ≈ 0', 'Bright nodal curves where grains settle'],
+            ['sin(mt) vs sin(nt+δ)', 'Corner Lissajous phase loop']
+          ],
+          info: `
+            <p><strong>Literal sound geometry:</strong> On a vibrating metal plate, sand slides away from fast-moving zones and collects along still <strong>nodal lines</strong> where <code>z(x, y) = 0</code>.</p>
+            <p><strong>Intervals you can see:</strong> Try <code>3:2</code> (pure fifth), <code>4:3</code> (fourth), or <code>5:4</code> (major third)—simple ratios lock into clean, symmetrical shapes and smooth chords. Higher ratios like <code>7:5</code> or <code>9:4</code> sound more tense and draw denser woven patterns.</p>
+          `
+        },
+        primes: {
+          short: 'Prime Gaps',
+          name: 'Prime Gaps & Sacks Spiral',
+          voice: 'Percussive Pluck + Sub',
+          formula: 'pₖ₊₁ − pₖ = gₖ,   r = √p,   θ = 2π√p',
+          desc: 'Sweeps primes on a Sacks spiral. Gaps between consecutive primes control the rhythm and interval: twin primes hit as tight double-taps, deserts swell the sub bass.',
+          speedLabel: 'Tempo',
+          paramLabel: 'Root Pitch (Hz)',
+          paramMin: 110, paramMax: 330, paramStep: 10, paramDefault: 170,
+          paramFormat: v => `${v} Hz`,
+          mappings: [
+            ['gₖ = pₖ₊₁ − pₖ', 'Wait time & note interval jump'],
+            ['Twin primes (g = 2)', 'Bright coral dot + fast double chime'],
+            ['Large prime gap', 'Deep sub-bass tension swell']
+          ],
+          info: `
+            <p><strong>Sacks spiral geometry:</strong> Placing integers at polar coordinates <code>(r = √n, θ = 2π√n)</code> winds squares into a straight horizontal ray while primes align into faint parabolic curves.</p>
+            <p><strong>Hearing the gaps:</strong> The gaps between primes fluctuate wildly even though their average slowly grows like <code>ln(p)</code>. Twin primes (<code>g = 2</code>) snap like a quick double-tap; longer prime deserts leave space for a resonant sub pulse.</p>
+          `
+        },
+        collatz: {
+          short: 'Collatz 3n+1',
+          name: 'Collatz 3n+1 Hailstones',
+          voice: 'Plucked Orbit Synth',
+          formula: 'n → n/2 (even)   |   n → 3n + 1 (odd)',
+          desc: 'Traces any starting integer as it climbs wildly and crashes down to the 4 → 2 → 1 loop, turning every hailstone step into a rising or falling note.',
+          speedLabel: 'Step Tempo',
+          paramLabel: 'Pitch Spread',
+          paramMin: 1, paramMax: 10, paramStep: 1, paramDefault: 6,
+          paramFormat: v => `${v} / 10`,
+          mappings: [
+            ['log₂(n)', 'Vertical height & note pitch'],
+            ['Odd step (3n+1)', 'Bright upward snap + filter flare'],
+            ['Even step (n/2)', 'Warm descending pluck']
+          ],
+          info: `
+            <p><strong>The simplest unsolved puzzle:</strong> Pick any positive integer. If it’s even, divide by <code>2</code>; if odd, triple it and add <code>1</code>. Nobody has proven every number falls to <code>1</code>, yet every number checked eventually lands in the <code>4 → 2 → 1</code> loop.</p>
+            <p><strong>Famous seed:</strong> Try <code>27</code>—it takes 111 steps and rockets up to <code>9,232</code> before collapsing! Try <code>97</code> or <code>871</code> for even wilder melodies.</p>
+          `
+        },
+        lorenz: {
+          short: 'Lorenz Chaos',
+          name: 'Lorenz Strange Attractor',
+          voice: 'Stereo Chaos Organ',
+          formula: 'ẋ = σ(y−x),   ẏ = x(ρ−z)−y,   ż = xy−βz',
+          desc: 'Integrates the classic atmospheric chaos attractor in real time. Its wings never intersect or repeat verbatim—driving stereo pan, pitch glide, and filter cutoff.',
+          speedLabel: 'Simulation Speed',
+          paramLabel: 'Rayleigh ρ (Chaos)',
+          paramMin: 18, paramMax: 38, paramStep: 0.5, paramDefault: 28,
+          paramFormat: v => `ρ = ${v}`,
+          mappings: [
+            ['x(t)', 'Stereo left / right pan'],
+            ['y(t)', 'Oscillator pitch glide'],
+            ['z(t)', 'Low-pass filter brightness']
+          ],
+          info: `
+            <p><strong>Deterministic chaos:</strong> With <code>σ = 10, ρ = 28, β = 8/3</code>, the Lorenz system is 100% deterministic—no randomness at all—yet tiny changes in starting position diverge exponentially into completely different paths.</p>
+            <p><strong>Lower ρ</strong> below ~24 to hear the system settle into a calm, steady repeating orbit; push it above 28 and the organ sweeps wildly across both stereo ears as the trajectory flips between butterfly wings.</p>
+          `
+        },
+        phi: {
+          short: 'Golden Angle φ',
+          name: 'Golden Angle Phyllotaxis (φ Polyrhythm)',
+          voice: 'Warm Kalimba Chimes',
+          formula: 'θₖ = k · 2π(1 − 1/φ) ≈ k · 137.5078°,   rₖ = c√k',
+          desc: 'Plants one seed every beat at the golden angle. Because φ is the most irrational number, the chime pattern endlessly shuffles without locking into a boring loop.',
+          speedLabel: 'Pulse Rate',
+          paramLabel: 'Angle Offset (°)',
+          paramMin: -5, paramMax: 5, paramStep: 0.1, paramDefault: 0,
+          paramFormat: v => `${(137.5078 + Number(v)).toFixed(2)}°`,
+          mappings: [
+            ['sin(θₖ)', 'Stereo pan around the bloom'],
+            ['θₖ mod 2π', 'Kalimba pitch & warm harmonic ring'],
+            ['rₖ = c√k', 'Expanding botanical spiral growth']
+          ],
+          info: `
+            <p><strong>Why sunflowers love 137.5078°:</strong> Dividing a circle by the golden ratio <code>φ = (1 + √5)/2</code> leaves no simple fraction for seeds to line up into straight spokes, packing them as evenly as mathematically possible.</p>
+            <p><strong>Try nudging Angle Offset:</strong> Even <code>±1°</code> off the golden angle snaps the spiral into rigid pinwheel arms—and instantly locks the chime melody into a repetitive pattern!</p>
+          `
+        }
+      };
+
+      // ============================================================
+      // Exact Offline Math Engines
+      // ============================================================
+      // 1) Borwein N=54 exact BigInt weights for Riemann Zeta on critical line
+      const ZETA_N = 54;
+      const ZETA_D = (() => {
+        const d = new Array(ZETA_N + 1).fill(0n);
+        let sum = 0n;
+        // Precompute (N + i - 1)! * 4^i / ((N - i)! * (2i)!)
+        const fact = n => { let r = 1n; for (let k = 2n; k <= BigInt(n); k++) r *= k; return r; };
+        for (let i = 0; i <= ZETA_N; i++) {
+          const term = BigInt(ZETA_N) * fact(ZETA_N + i - 1) * (4n ** BigInt(i)) / (fact(ZETA_N - i) * fact(2 * i));
+          sum += term;
+          d[i] = sum;
+        }
+        const scale = Number(d[ZETA_N]);
+        return d.map(v => Number(v) / scale);
+      })();
+
+      function evalZeta(t) {
+        // ζ(1/2 + it) via Borwein alternating series
+        let re = 0, im = 0;
+        const dN = ZETA_D[ZETA_N];
+        for (let k = 0; k < ZETA_N; k++) {
+          const n = k + 1;
+          const amp = (1 / Math.sqrt(n)) * (k === 0 ? 1 : (1 - ZETA_D[k] / dN));
+          const sign = (k % 2 === 0) ? 1 : -1;
+          const ang = -t * Math.log(n);
+          re += sign * amp * Math.cos(ang);
+          im += sign * amp * Math.sin(ang);
+        }
+        // Divide by (1 - 2^(1/2 - it))
+        const r2 = Math.SQRT2;
+        const a2 = -t * Math.LN2;
+        const denRe = 1 - r2 * Math.cos(a2);
+        const denIm = -r2 * Math.sin(a2);
+        const denMag2 = denRe * denRe + denIm * denIm;
+        const zRe = (re * denRe + im * denIm) / denMag2;
+        const zIm = (im * denRe - re * denIm) / denMag2;
+        return { re: zRe, im: zIm, mag: Math.hypot(zRe, zIm), phase: Math.atan2(zIm, zRe) };
+      }
+
+      // Known first non-trivial zero heights for crisp chime verification markers
+      const KNOWN_ZEROS = [
+        14.134725, 21.022040, 25.010858, 30.424876, 32.935062,
+        37.586178, 40.918719, 43.327073, 48.005151, 49.773832,
+        52.970321, 56.446248, 59.347044, 60.831779, 65.112544,
+        67.079811, 69.546402, 72.067158, 75.704691, 77.144840,
+        79.337375, 82.910381, 84.735493, 87.425275, 88.809111,
+        92.491899, 94.651344, 95.870634, 98.831194, 101.317851
+      ];
+
+      // 2) Sieve of Eratosthenes for Prime Gaps & Sacks Spiral
+      const PRIME_MAX = 2500;
+      const IS_PRIME = new Uint8Array(PRIME_MAX + 1).fill(1);
+      IS_PRIME[0] = IS_PRIME[1] = 0;
+      for (let i = 2; i * i <= PRIME_MAX; i++) {
+        if (IS_PRIME[i]) for (let j = i * i; j <= PRIME_MAX; j += i) IS_PRIME[j] = 0;
+      }
+      const PRIMES = [];
+      for (let i = 2; i <= PRIME_MAX; i++) if (IS_PRIME[i]) PRIMES.push(i);
+
+      // 3) Collatz sequence generator
+      function buildCollatz(start) {
+        let n = Math.max(2, Math.floor(start));
+        const seq = [n];
+        let guard = 0;
+        while (n !== 1 && guard < 400) {
+          n = (n % 2 === 0) ? n / 2 : (3 * n + 1);
+          seq.push(n);
+          guard++;
+        }
+        return seq;
+      }
+
+      // ============================================================
+      // App State
+      // ============================================================
+      const state = {
+        preset: 'shepard',
+        playing: false,
+        muted: false,
+        volume: 0.65,
+        speed: 1.0,
+        param: 6,
+        param2: 5,
+        tuning: 'raw',
+        seed: 27,
+        time: 0,
+
+        // Shepard
+        shepardPhase: 0,
+
+        // Zeta
+        zetaT: 10.5,
+        zetaHistory: [],
+        zetaLastZeroIdx: -1,
+        zetaFlash: 0,
+
+        // Chladni
+        chladniParticles: [],
+        chladniPhase: 0,
+
+        // Primes
+        primeIdx: 0,
+        primeTimer: 0,
+        primeFlash: 0,
+        lastGap: 1,
+
+        // Collatz
+        collatzSeq: buildCollatz(27),
+        collatzIdx: 0,
+        collatzTimer: 0,
+
+        // Lorenz
+        lorenz: { x: 0.1, y: 0, z: 0 },
+        lorenzTrail: [],
+
+        // Phi
+        phiSeeds: [],
+        phiTimer: 0,
+        phiCount: 0,
+
+        // Telemetry
+        metrics: ['—', '—', '—', '—'],
+        metricLabels: ['Metric 1', 'Metric 2', 'Primary Pitch', 'Event / Ratio'],
+        lastFreq: 0
+      };
+
+      // Init Chladni particles
+      for (let i = 0; i < 650; i++) {
+        state.chladniParticles.push({
+          x: Math.random() * 2 - 1,
+          y: Math.random() * 2 - 1,
+          vx: 0, vy: 0
+        });
+      }
+
+      // Pre-seed Lorenz trail so first frame is already gorgeous
+      function resetLorenz() {
+        state.lorenz = { x: 0.1, y: 0, z: 0 };
+        state.lorenzTrail = [];
+        for (let i = 0; i < 180; i++) stepLorenz(0.008, state.param || 28);
+      }
+      function stepLorenz(dt, rho) {
+        const s = 10, b = 8 / 3;
+        const { x, y, z } = state.lorenz;
+        const f = (px, py, pz) => [s * (py - px), px * (rho - pz) - py, px * py - b * pz];
+        const k1 = f(x, y, z);
+        const k2 = f(x + k1[0] * dt / 2, y + k1[1] * dt / 2, z + k1[2] * dt / 2);
+        const k3 = f(x + k2[0] * dt / 2, y + k2[1] * dt / 2, z + k2[2] * dt / 2);
+        const k4 = f(x + k3[0] * dt, y + k3[1] * dt, z + k3[2] * dt);
+        state.lorenz.x += (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) * dt / 6;
+        state.lorenz.y += (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) * dt / 6;
+        state.lorenz.z += (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]) * dt / 6;
+        if (!Number.isFinite(state.lorenz.x) || Math.abs(state.lorenz.x) > 100) {
+          state.lorenz = { x: 0.1, y: 0, z: 0 };
+        }
+        state.lorenzTrail.push({ x: state.lorenz.x, y: state.lorenz.y, z: state.lorenz.z });
+        if (state.lorenzTrail.length > 520) state.lorenzTrail.shift();
+      }
+      resetLorenz();
+
+      // Pre-seed zeta history so it renders richly on load
+      function resetZeta() {
+        state.zetaT = 10.5;
+        state.zetaLastZeroIdx = -1;
+        state.zetaFlash = 0;
+        state.zetaHistory = [];
+        for (let t = 10.5; t <= 36; t += 0.14) {
+          const z = evalZeta(t);
+          state.zetaHistory.push({ t, re: z.re, im: z.im, mag: z.mag, phase: z.phase });
+        }
+        state.zetaT = 36;
+      }
+      resetZeta();
+
+      // Pre-seed Phi spiral
+      function resetPhi() {
+        state.phiSeeds = [];
+        state.phiCount = 0;
+        state.phiTimer = 0;
+        for (let i = 0; i < 65; i++) addPhiSeed(false);
+      }
+      function addPhiSeed(playSound) {
+        const k = state.phiCount++;
+        const deg = 137.507764 + (state.preset === 'phi' ? Number(state.param) : 0);
+        const theta = k * deg * Math.PI / 180;
+        state.phiSeeds.push({ k, theta, rNorm: Math.sqrt(k), age: 0 });
+        if (state.phiSeeds.length > 260) state.phiSeeds.shift();
+        if (playSound && state.playing) {
+          const norm = ((theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
+          const rawF = 180 * Math.pow(2, norm * 2.2);
+          const f = quantizeFreq(rawF, state.tuning);
+          state.lastFreq = f;
+          triggerKalimba(f, Math.sin(theta) * 0.8);
+        }
+      }
+      resetPhi();
+
+      // ============================================================
+      // Web Audio Synthesis Engine (Distinct Voice Per Preset)
+      // ============================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let analyser = null;
+      let timeData = null;
+      let freqData = null;
+      let activeNodes = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.muted ? 0 : state.volume * 0.45;
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0.82;
+          timeData = new Uint8Array(analyser.fftSize);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function stopActiveVoice() {
+        if (!activeNodes) return;
+        try {
+          if (activeNodes.stop) activeNodes.stop();
+          if (activeNodes.gain) {
+            const now = audioCtx.currentTime;
+            activeNodes.gain.gain.cancelScheduledValues(now);
+            activeNodes.gain.gain.setTargetAtTime(0, now, 0.03);
+          }
+          if (activeNodes.oscs) {
+            activeNodes.oscs.forEach(o => { try { o.stop(audioCtx.currentTime + 0.08); } catch {} });
+          }
+          setTimeout(() => {
+            try { activeNodes && activeNodes.gain && activeNodes.gain.disconnect(); } catch {}
+          }, 120);
+        } catch {}
+        activeNodes = null;
+      }
+
+      function startPresetVoice() {
+        stopActiveVoice();
+        if (!state.playing) return;
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.setTargetAtTime(1, now, 0.05);
+        g.connect(masterGain);
+
+        if (state.preset === 'shepard') {
+          const oscs = [];
+          const gains = [];
+          const LAYERS = 8;
+          for (let i = 0; i < LAYERS; i++) {
+            const osc = audioCtx.createOscillator();
+            osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+            const og = audioCtx.createGain();
+            og.gain.value = 0;
+            osc.connect(og);
+            og.connect(g);
+            osc.start(now);
+            oscs.push(osc);
+            gains.push(og);
+          }
+          activeNodes = { type: 'shepard', gain: g, oscs, gains };
+        } else if (state.preset === 'zeta') {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const dg = audioCtx.createGain();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc1.frequency.value = state.param;
+          osc2.frequency.value = state.param * 1.5;
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+          filter.Q.value = 2.5;
+          dg.gain.value = 0.22;
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(dg);
+          dg.connect(g);
+          osc1.start(now);
+          osc2.start(now);
+          activeNodes = { type: 'zeta', gain: g, oscs: [osc1, osc2], filter, dg };
+        } else if (state.preset === 'chladni') {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const g1 = audioCtx.createGain();
+          const g2 = audioCtx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          g1.gain.value = 0.34;
+          g2.gain.value = 0.22;
+          osc1.connect(g1); g1.connect(g);
+          osc2.connect(g2); g2.connect(g);
+          osc1.start(now);
+          osc2.start(now);
+          activeNodes = { type: 'chladni', gain: g, oscs: [osc1, osc2] };
+        } else if (state.preset === 'lorenz') {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          filter.type = 'lowpass';
+          filter.frequency.value = 700;
+          filter.Q.value = 3.2;
+          const out = pan || g;
+          if (pan) pan.connect(g);
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(out);
+          osc1.start(now);
+          osc2.start(now);
+          activeNodes = { type: 'lorenz', gain: g, oscs: [osc1, osc2], filter, pan };
+        } else {
+          // Event-driven voices (primes, collatz, phi)
+          activeNodes = { type: state.preset, gain: g, oscs: [] };
+        }
+      }
+
+      // One-shot crystalline FM chime for Zeta zeros
+      function triggerBell(freq, duration = 1.1) {
+        if (!audioCtx || !state.playing) return;
+        const now = audioCtx.currentTime;
+        const carrier = audioCtx.createOscillator();
+        const mod = audioCtx.createOscillator();
+        const modGain = audioCtx.createGain();
+        const env = audioCtx.createGain();
+        carrier.type = 'sine';
+        mod.type = 'sine';
+        carrier.frequency.value = freq;
+        mod.frequency.value = freq * 2.756; // inharmonic bell ratio
+        modGain.gain.setValueAtTime(freq * 1.4, now);
+        modGain.gain.exponentialRampToValueAtTime(1, now + duration * 0.7);
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(0.32, now + 0.01);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        mod.connect(modGain);
+        modGain.connect(carrier.frequency);
+        carrier.connect(env);
+        env.connect(masterGain);
+        carrier.start(now);
+        mod.start(now);
+        carrier.stop(now + duration + 0.05);
+        mod.stop(now + duration + 0.05);
+      }
+
+      // Percussive pluck for Prime Gaps / Collatz
+      function triggerPluck(freq, isAccent = false, duration = 0.28) {
+        if (!audioCtx || !state.playing) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const env = audioCtx.createGain();
+        osc.type = isAccent ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isAccent ? freq * 6 : freq * 3.5, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 1.1), now + duration);
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(isAccent ? 0.36 : 0.28, now + 0.006);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(filter);
+        filter.connect(env);
+        env.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.04);
+      }
+
+      function triggerSubSwell(freq, duration = 0.5) {
+        if (!audioCtx || !state.playing) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(0.26, now + 0.05);
+        env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.04);
+      }
+
+      function triggerKalimba(freq, panVal = 0) {
+        if (!audioCtx || !state.playing) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(0.24, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+        osc.connect(env);
+        if (pan) {
+          pan.pan.value = Math.max(-1, Math.min(1, panVal));
+          env.connect(pan);
+          pan.connect(masterGain);
+        } else {
+          env.connect(masterGain);
+        }
+        osc.start(now);
+        osc.stop(now + 0.7);
+      }
+
+      // ============================================================
+      // DOM Elements
+      // ============================================================
+      const mainCanvas = document.getElementById('mainCanvas');
+      const mctx = mainCanvas.getContext('2d');
+      const waveCanvas = document.getElementById('waveCanvas');
+      const wctx = waveCanvas.getContext('2d');
+      const specCanvas = document.getElementById('specCanvas');
+      const sctx = specCanvas.getContext('2d');
+
+      const btnPlay = document.getElementById('btnPlay');
+      const btnMute = document.getElementById('btnMute');
+      const btnReset = document.getElementById('btnReset');
+      const volSlider = document.getElementById('volSlider');
+      const presetPills = document.getElementById('presetPills');
+      const presetSelect = document.getElementById('presetSelect');
+      const presetDesc = document.getElementById('presetDesc');
+      const formulaReadout = document.getElementById('formulaReadout');
+      const voiceBadge = document.getElementById('voiceBadge');
+      const canvasModeLabel = document.getElementById('canvasModeLabel');
+      const canvasStatusLabel = document.getElementById('canvasStatusLabel');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedLabel = document.getElementById('speedLabel');
+      const speedVal = document.getElementById('speedVal');
+      const paramSlider = document.getElementById('paramSlider');
+      const paramLabel = document.getElementById('paramLabel');
+      const paramVal = document.getElementById('paramVal');
+      const param2Wrap = document.getElementById('param2Wrap');
+      const param2Slider = document.getElementById('param2Slider');
+      const param2Label = document.getElementById('param2Label');
+      const param2Val = document.getElementById('param2Val');
+      const tuningSelect = document.getElementById('tuningSelect');
+      const seedRow = document.getElementById('seedRow');
+      const seedInput = document.getElementById('seedInput');
+      const btnRandSeed = document.getElementById('btnRandSeed');
+      const mappingBox = document.getElementById('mappingBox');
+
+      const infoModal = document.getElementById('infoModal');
+      const infoTitle = document.getElementById('infoTitle');
+      const infoBody = document.getElementById('infoBody');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const btnFormulaInfo = document.getElementById('btnFormulaInfo');
+
+      // Build preset pills
+      Object.entries(PRESETS).forEach(([id, p]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill';
+        b.textContent = p.short;
+        b.dataset.preset = id;
+        b.addEventListener('click', () => selectPreset(id));
+        presetPills.appendChild(b);
+      });
+
+      function resizeCanvas(c) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = c.getBoundingClientRect();
+        const w = Math.max(100, Math.round(rect.width * dpr));
+        const h = Math.max(60, Math.round(rect.height * dpr));
+        if (c.width !== w || c.height !== h) {
+          c.width = w;
+          c.height = h;
+        }
+        return { w: rect.width, h: rect.height, dpr };
+      }
+
+      function updateUIForPreset() {
+        const p = PRESETS[state.preset];
+        presetSelect.value = state.preset;
+        document.querySelectorAll('.pill').forEach(el => {
+          el.classList.toggle('active', el.dataset.preset === state.preset);
+        });
+        formulaReadout.textContent = p.formula;
+        voiceBadge.textContent = p.voice;
+        presetDesc.textContent = p.desc;
+        canvasModeLabel.textContent = p.name;
+        speedLabel.textContent = p.speedLabel;
+        speedVal.textContent = `${Number(state.speed).toFixed(2)}×`;
+
+        paramLabel.textContent = p.paramLabel;
+        paramSlider.min = p.paramMin;
+        paramSlider.max = p.paramMax;
+        paramSlider.step = p.paramStep;
+        paramSlider.value = state.param;
+        paramVal.textContent = p.paramFormat(state.param);
+
+        if (p.param2Label) {
+          param2Wrap.style.display = 'block';
+          param2Label.textContent = p.param2Label;
+          param2Slider.min = p.param2Min;
+          param2Slider.max = p.param2Max;
+          param2Slider.step = p.param2Step;
+          param2Slider.value = state.param2;
+          param2Val.textContent = p.param2Format(state.param2);
+        } else {
+          param2Wrap.style.display = 'none';
+        }
+
+        seedRow.style.display = state.preset === 'collatz' ? 'grid' : 'none';
+
+        mappingBox.innerHTML = p.mappings.map(([k, v]) =>
+          `<div class="mapping-row"><span class="mapping-k">${k}</span><span class="mapping-v">${v}</span></div>`
+        ).join('');
+      }
+
+      function selectPreset(id) {
+        if (!PRESETS[id]) return;
+        state.preset = id;
+        const p = PRESETS[id];
+        state.param = p.paramDefault;
+        if (p.param2Default !== undefined) state.param2 = p.param2Default;
+        updateUIForPreset();
+        if (state.playing) startPresetVoice();
+      }
+
+      function togglePlay() {
+        state.playing = !state.playing;
+        btnPlay.textContent = state.playing ? '■ Stop Audio' : '▶ Play Audio';
+        btnPlay.classList.toggle('playing', state.playing);
+        canvasStatusLabel.textContent = state.playing ? 'LIVE AUDIO · 60 FPS' : 'PREVIEW · PRESS PLAY';
+        canvasStatusLabel.style.color = state.playing ? '#34d399' : '#94a3b8';
+        if (state.playing) {
+          ensureAudio();
+          startPresetVoice();
+        } else {
+          stopActiveVoice();
+        }
+      }
+
+      function openInfo(key) {
+        const p = PRESETS[state.preset];
+        if (key === 'formula' || key === 'preset') {
+          infoTitle.textContent = p.name;
+          infoBody.innerHTML = p.info;
+        } else if (key === 'controls') {
+          infoTitle.textContent = 'Live Parameters & Speed';
+          infoBody.innerHTML = `
+            <p>Every slider directly mutates the underlying equation—not just a static audio filter.</p>
+            <p>For example, changing <strong>Vertical/Horizontal Modes (m, n)</strong> on Chladni changes both the nodal equation and the oscillator frequency ratio simultaneously; changing <strong>Rayleigh ρ</strong> on Lorenz shifts the attractor between calm loops and full chaos.</p>
+          `;
+        } else if (key === 'tuning') {
+          infoTitle.textContent = 'Pure Math vs. Musical Scale';
+          infoBody.innerHTML = `
+            <p><strong>Pure Math (Raw):</strong> Outputs the exact frequencies produced by the equation, preserving raw ratios, drift, and microtonal beating.</p>
+            <p><strong>Musical Scale (D Minor Pentatonic):</strong> Snaps discrete melodic pitches (Riemann chimes, Prime Gaps, Collatz, Golden Angle) to the nearest note in a harmonious pentatonic scale so the rhythm shines musically.</p>
+          `;
+        } else if (key === 'bridge') {
+          infoTitle.textContent = 'Live Math ↔ Sound Bridge';
+          infoBody.innerHTML = `
+            <p>The top canvas draws the mathematical object itself. The bottom-left oscilloscope shows the resulting <strong>time-domain waveform</strong> <code>y(t)</code>, and the bottom-right chart runs a live <strong>FFT spectrum</strong> <code>|Y(f)|</code> breaking that sound back into frequencies.</p>
+          `;
+        }
+        infoModal.classList.add('open');
+      }
+
+      // Event Listeners
+      btnPlay.addEventListener('click', togglePlay);
+      btnMute.addEventListener('click', () => {
+        state.muted = !state.muted;
+        btnMute.textContent = state.muted ? '🔇' : '🔊';
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume * 0.45, audioCtx.currentTime, 0.03);
+        }
+      });
+      volSlider.addEventListener('input', () => {
+        state.volume = Number(volSlider.value);
+        if (state.muted && state.volume > 0) {
+          state.muted = false;
+          btnMute.textContent = '🔊';
+        }
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume * 0.45, audioCtx.currentTime, 0.03);
+        }
+      });
+      btnReset.addEventListener('click', () => {
+        if (state.preset === 'shepard') state.shepardPhase = 0;
+        else if (state.preset === 'zeta') resetZeta();
+        else if (state.preset === 'primes') { state.primeIdx = 0; state.primeTimer = 0; }
+        else if (state.preset === 'collatz') { state.collatzSeq = buildCollatz(state.seed); state.collatzIdx = 0; }
+        else if (state.preset === 'lorenz') resetLorenz();
+        else if (state.preset === 'phi') resetPhi();
+        else if (state.preset === 'chladni') {
+          for (const pt of state.chladniParticles) { pt.x = Math.random() * 2 - 1; pt.y = Math.random() * 2 - 1; }
+        }
+      });
+      presetSelect.addEventListener('change', () => selectPreset(presetSelect.value));
+      speedSlider.addEventListener('input', () => {
+        state.speed = Number(speedSlider.value);
+        speedVal.textContent = `${state.speed.toFixed(2)}×`;
+      });
+      paramSlider.addEventListener('input', () => {
+        state.param = Number(paramSlider.value);
+        paramVal.textContent = PRESETS[state.preset].paramFormat(state.param);
+      });
+      param2Slider.addEventListener('input', () => {
+        state.param2 = Number(param2Slider.value);
+        param2Val.textContent = PRESETS[state.preset].param2Format(state.param2);
+      });
+      tuningSelect.addEventListener('change', () => { state.tuning = tuningSelect.value; });
+      seedInput.addEventListener('change', () => {
+        state.seed = Math.max(2, Math.min(99999, Math.floor(Number(seedInput.value) || 27)));
+        seedInput.value = state.seed;
+        state.collatzSeq = buildCollatz(state.seed);
+        state.collatzIdx = 0;
+      });
+      btnRandSeed.addEventListener('click', () => {
+        const classics = [27, 97, 171, 327, 871, 1161, 6171, 77031];
+        const next = Math.random() < 0.45
+          ? classics[Math.floor(Math.random() * classics.length)]
+          : (15 + Math.floor(Math.random() * 450));
+        state.seed = next;
+        seedInput.value = next;
+        state.collatzSeq = buildCollatz(next);
+        state.collatzIdx = 0;
+      });
+
+      btnFormulaInfo.addEventListener('click', () => openInfo('formula'));
+      document.querySelectorAll('[data-info]').forEach(el => {
+        el.addEventListener('click', () => openInfo(el.dataset.info));
+      });
+      btnCloseModal.addEventListener('click', () => infoModal.classList.remove('open'));
+      infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.remove('open'); });
+      window.addEventListener('keydown', e => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === 'Escape') {
+          infoModal.classList.remove('open');
+        }
+      });
+
+      // ============================================================
+      // Preset Simulation + Rendering
+      // ============================================================
+      function updateMetrics() {
+        for (let i = 0; i < 4; i++) {
+          document.getElementById(`mLabel${i}`).textContent = state.metricLabels[i];
+          document.getElementById(`mVal${i}`).textContent = state.metrics[i];
+        }
+      }
+
+      function renderShepard(ctx, w, h, dt) {
+        const LAYERS = 8;
+        const dir = Number(state.param) / 6;
+        state.shepardPhase = (state.shepardPhase + dt * 0.14 * state.speed * dir) % 1;
+        if (state.shepardPhase < 0) state.shepardPhase += 1;
+
+        const minLog = Math.log2(32);
+        const maxLog = Math.log2(32 * Math.pow(2, LAYERS));
+        const centerLog = (minLog + maxLog) / 2;
+        const sigma = 1.95;
+
+        const freqs = [];
+        const amps = [];
+        for (let k = 0; k < LAYERS; k++) {
+          const logF = minLog + k + state.shepardPhase;
+          const freq = Math.pow(2, logF);
+          const x = logF - centerLog;
+          const amp = Math.exp(-(x * x) / (2 * sigma * sigma));
+          freqs.push(freq);
+          amps.push(amp);
+          if (activeNodes && activeNodes.type === 'shepard' && activeNodes.oscs[k]) {
+            const now = audioCtx.currentTime;
+            activeNodes.oscs[k].frequency.setTargetAtTime(freq, now, 0.025);
+            activeNodes.gains[k].gain.setTargetAtTime(amp * 0.13, now, 0.03);
+          }
+        }
+        state.lastFreq = freqs[4];
+
+        // Background grid
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 52, padR = 20, padT = 38, padB = 30;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        // Gaussian bell envelope overlay on right/background
+        ctx.beginPath();
+        for (let py = 0; py <= ph; py += 2) {
+          const norm = 1 - py / ph;
+          const logF = minLog + norm * LAYERS;
+          const x = logF - centerLog;
+          const env = Math.exp(-(x * x) / (2 * sigma * sigma));
+          const px = padL + env * pw * 0.85;
+          if (py === 0) ctx.moveTo(padL, padT + py);
+          ctx.lineTo(px, padT + py);
+        }
+        ctx.lineTo(padL, padT + ph);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.12)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Octave grid lines
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let k = 0; k <= LAYERS; k++) {
+          const y = padT + ph * (1 - k / LAYERS);
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          const labelF = Math.round(32 * Math.pow(2, k));
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(labelF >= 1000 ? `${(labelF / 1000).toFixed(1)}k` : `${labelF}`, padL - 7, y);
+        }
+
+        // Animated barber's pole diagonal octave ribbons
+        const ribbonCount = 9;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, pw, ph);
+        ctx.clip();
+        for (let r = -ribbonCount; r <= ribbonCount; r++) {
+          ctx.beginPath();
+          for (let px = 0; px <= pw; px += 8) {
+            const xNorm = px / pw;
+            const octavePos = (r + xNorm * 2.2 - state.shepardPhase) / LAYERS;
+            const y = padT + ph * (1 - octavePos);
+            if (px === 0) ctx.moveTo(padL + px, y);
+            else ctx.lineTo(padL + px, y);
+          }
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+          ctx.lineWidth = 10;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Active 8 oscillator voice bars
+        for (let k = 0; k < LAYERS; k++) {
+          const logF = minLog + k + state.shepardPhase;
+          const norm = (logF - minLog) / LAYERS;
+          const y = padT + ph * (1 - norm);
+          const barW = amps[k] * pw * 0.85;
+          const hue = 190 + norm * 125;
+
+          ctx.strokeStyle = `hsla(${hue}, 95%, 65%, ${0.25 + amps[k] * 0.75})`;
+          ctx.lineWidth = 3 + amps[k] * 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(padL + 2, y);
+          ctx.lineTo(padL + Math.max(8, barW), y);
+          ctx.stroke();
+
+          ctx.fillStyle = `hsla(${hue}, 100%, 82%, ${0.35 + amps[k] * 0.65})`;
+          ctx.beginPath();
+          ctx.arc(padL + Math.max(8, barW), y, 3.5 + amps[k] * 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (amps[k] > 0.25) {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.textAlign = 'left';
+            ctx.font = '10px ui-monospace, monospace';
+            ctx.fillText(`${Math.round(freqs[k])} Hz`, padL + Math.max(12, barW) + 9, y);
+          }
+        }
+
+        // Caption
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.font = '11px -apple-system, sans-serif';
+        ctx.fillText('Gaussian Volume Envelope W(log₂ f) · Seamless Octave Wrap', padL + pw / 2, h - 11);
+
+        state.metricLabels = ['Cycle Phase', 'Direction', 'Center Voice', 'Active Voices'];
+        state.metrics = [
+          `${(state.shepardPhase * 100).toFixed(1)}%`,
+          dir === 0 ? 'Frozen' : (dir > 0 ? '↑ Rising' : '↓ Falling'),
+          `${Math.round(freqs[4])} Hz`,
+          '8 Octaves'
+        ];
+      }
+
+      function renderZeta(ctx, w, h, dt) {
+        const stepT = dt * 1.45 * state.speed;
+        state.zetaT += stepT;
+        if (state.zetaT > 103) {
+          state.zetaT = 10.5;
+          state.zetaLastZeroIdx = -1;
+        }
+        const z = evalZeta(state.zetaT);
+        state.zetaHistory.push({ t: state.zetaT, re: z.re, im: z.im, mag: z.mag, phase: z.phase });
+        if (state.zetaHistory.length > 260) state.zetaHistory.shift();
+
+        // Check zero crossing chime
+        for (let i = 0; i < KNOWN_ZEROS.length; i++) {
+          const zt = KNOWN_ZEROS[i];
+          if (state.zetaT >= zt && i > state.zetaLastZeroIdx && state.zetaT - zt < 0.8) {
+            state.zetaLastZeroIdx = i;
+            state.zetaFlash = 1.0;
+            const rawF = 240 + (i % 12) * 55 + (zt * 3.1) % 180;
+            const f = quantizeFreq(rawF, state.tuning);
+            state.lastFreq = f;
+            triggerBell(f, 1.15);
+            break;
+          }
+        }
+        state.zetaFlash = Math.max(0, state.zetaFlash - dt * 1.9);
+
+        // Update drone
+        if (activeNodes && activeNodes.type === 'zeta') {
+          const now = audioCtx.currentTime;
+          const base = state.param;
+          const magNorm = Math.min(1, z.mag / 3.2);
+          activeNodes.oscs[0].frequency.setTargetAtTime(base * (1 + z.im * 0.015), now, 0.04);
+          activeNodes.oscs[1].frequency.setTargetAtTime(base * 1.5, now, 0.04);
+          activeNodes.filter.frequency.setTargetAtTime(190 + magNorm * 1100, now, 0.05);
+          activeNodes.dg.gain.setTargetAtTime(0.08 + magNorm * 0.22, now, 0.05);
+        }
+
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        // Unrolled magnitude graph
+        const padL = 22, padR = 20, padT = 46, padB = 34;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const baseY = padT + ph;
+
+        // Baseline
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, baseY);
+        ctx.lineTo(w - padR, baseY);
+        ctx.stroke();
+
+        // Filled wave
+        const hist = state.zetaHistory;
+        if (hist.length > 1) {
+          const grad = ctx.createLinearGradient(0, padT, 0, baseY);
+          grad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+
+          ctx.beginPath();
+          hist.forEach((pt, idx) => {
+            const x = padL + (idx / (hist.length - 1)) * pw;
+            const y = baseY - Math.min(ph * 0.92, pt.mag * (ph / 3.4));
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          ctx.lineTo(w - padR, baseY);
+          ctx.lineTo(padL, baseY);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Highlight zero crossings
+          for (const zt of KNOWN_ZEROS) {
+            if (zt >= hist[0].t && zt <= hist[hist.length - 1].t) {
+              const frac = (zt - hist[0].t) / Math.max(0.01, hist[hist.length - 1].t - hist[0].t);
+              const zx = padL + frac * pw;
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+              ctx.setLineDash([3, 4]);
+              ctx.beginPath();
+              ctx.moveTo(zx, padT);
+              ctx.lineTo(zx, baseY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = '#fbbf24';
+              ctx.beginPath();
+              ctx.arc(zx, baseY, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Flash halo on zero hit
+        if (state.zetaFlash > 0.01) {
+          ctx.fillStyle = `rgba(251, 191, 36, ${state.zetaFlash * 0.16})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Mini complex-plane knot orb (top-right)
+        const orbR = Math.min(54, h * 0.17);
+        const cx = w - orbR - 22, cy = orbR + 40;
+        ctx.fillStyle = 'rgba(7, 11, 19, 0.85)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, orbR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Crosshair = 0 + 0i
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(cx - orbR + 8, cy); ctx.lineTo(cx + orbR - 8, cy);
+        ctx.moveTo(cx, cy - orbR + 8); ctx.lineTo(cx, cy + orbR - 8);
+        ctx.stroke();
+
+        const tail = hist.slice(-70);
+        const zScale = orbR / 2.9;
+        ctx.beginPath();
+        tail.forEach((pt, idx) => {
+          const px = cx + pt.re * zScale;
+          const py = cy - pt.im * zScale;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = state.zetaFlash > 0.2 ? '#fbbf24' : '#a78bfa';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(cx + z.re * zScale, cy - z.im * zScale, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText('Complex Knot', cx, cy + orbR + 13);
+        ctx.fillText(`Unrolled |ζ(½ + it)| · Golden dots = non-trivial zeros`, w / 2, h - 11);
+
+        state.metricLabels = ['Height (t)', '|ζ(½ + it)|', 'Chime / Drone', 'Zeros Passed'];
+        state.metrics = [
+          state.zetaT.toFixed(2),
+          z.mag.toFixed(3),
+          `${Math.round(state.lastFreq || state.param)} Hz`,
+          `${Math.max(0, state.zetaLastZeroIdx + 1)}`
+        ];
+      }
+
+      function renderChladni(ctx, w, h, dt) {
+        const n = Math.round(state.param);
+        const m = Math.round(state.param2);
+        state.chladniPhase += dt * state.speed;
+
+        const baseF = 220;
+        const f1 = baseF;
+        const f2 = baseF * (m / n);
+        state.lastFreq = f2;
+
+        if (activeNodes && activeNodes.type === 'chladni') {
+          const now = audioCtx.currentTime;
+          activeNodes.oscs[0].frequency.setTargetAtTime(f1, now, 0.03);
+          activeNodes.oscs[1].frequency.setTargetAtTime(f2, now, 0.03);
+        }
+
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        const size = Math.min(w - 150, h - 58);
+        const left = (w - size) / 2 - (w > 540 ? 46 : 0);
+        const top = (h - size) / 2 + 8;
+
+        // Plate outline
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.fillStyle = '#070c16';
+        ctx.fillRect(left, top, size, size);
+        ctx.strokeRect(left, top, size, size);
+
+        // Chladni sand particles settle where |z(x,y)| ≈ 0
+        const pi = Math.PI;
+        for (const pt of state.chladniParticles) {
+          const z = Math.cos(n * pi * pt.x) * Math.cos(m * pi * pt.y)
+                  - Math.cos(m * pi * pt.x) * Math.cos(n * pi * pt.y);
+          const mag = Math.abs(z);
+          if (mag < 0.085) {
+            pt.x += (Math.random() - 0.5) * 0.004;
+            pt.y += (Math.random() - 0.5) * 0.004;
+          } else {
+            const kick = Math.min(0.055, mag * 0.035);
+            pt.x += (Math.random() - 0.5) * kick * (1 + state.speed * 0.35);
+            pt.y += (Math.random() - 0.5) * kick * (1 + state.speed * 0.35);
+          }
+          if (pt.x < -1 || pt.x > 1 || pt.y < -1 || pt.y > 1) {
+            pt.x = Math.random() * 2 - 1;
+            pt.y = Math.random() * 2 - 1;
+          }
+          const sx = left + (pt.x + 1) * 0.5 * size;
+          const sy = top + (pt.y + 1) * 0.5 * size;
+          const settled = mag < 0.14;
+          ctx.fillStyle = settled ? '#7dd3fc' : 'rgba(167, 139, 250, 0.48)';
+          ctx.fillRect(sx - 1.1, sy - 1.1, settled ? 2.4 : 1.7, settled ? 2.4 : 1.7);
+        }
+
+        // Corner Lissajous figure
+        if (w > 460) {
+          const lr = Math.min(58, h * 0.18);
+          const lcx = w - lr - 22, lcy = h / 2 + 8;
+          ctx.fillStyle = 'rgba(7, 11, 19, 0.9)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.beginPath();
+          ctx.arc(lcx, lcy, lr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          for (let i = 0; i <= 220; i++) {
+            const a = (i / 220) * Math.PI * 2;
+            const px = lcx + Math.sin(m * a + state.chladniPhase * 0.65) * (lr - 10);
+            const py = lcy + Math.sin(n * a) * (lr - 10);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.font = '10px ui-monospace, monospace';
+          ctx.fillText(`Lissajous ${m}:${n}`, lcx, lcy + lr + 14);
+        }
+
+        // Simplify ratio
+        const gcd = (a, b) => b ? gcd(b, a % b) : a;
+        const g = gcd(m, n);
+        state.metricLabels = ['Modes (m : n)', 'Reduced Ratio', 'Voice 2 Pitch', 'Voice 1 Base'];
+        state.metrics = [
+          `${m} : ${n}`,
+          `${m / g} : ${n / g}`,
+          `${Math.round(f2)} Hz`,
+          `${baseF} Hz`
+        ];
+      }
+
+      function renderPrimes(ctx, w, h, dt) {
+        state.primeTimer -= dt * state.speed;
+        if (state.primeTimer <= 0) {
+          const p = PRIMES[state.primeIdx];
+          const next = PRIMES[(state.primeIdx + 1) % PRIMES.length];
+          const gap = Math.max(1, next - p);
+          state.lastGap = gap;
+          state.primeFlash = 1.0;
+
+          const base = Number(state.param);
+          const rawF = base * Math.pow(2, ((gap % 12) / 12));
+          const f = quantizeFreq(rawF, state.tuning);
+          state.lastFreq = f;
+
+          if (gap === 2) {
+            triggerPluck(f * 1.5, true, 0.18);
+          } else if (gap >= 12) {
+            triggerSubSwell(base * 0.5, 0.45);
+            triggerPluck(f, false, 0.25);
+          } else {
+            triggerPluck(f, false, 0.22);
+          }
+
+          state.primeTimer = Math.max(0.09, Math.min(0.6, gap * 0.045));
+          state.primeIdx = (state.primeIdx + 1) % Math.min(PRIMES.length, 260);
+        }
+        state.primeFlash = Math.max(0, state.primeFlash - dt * 3);
+
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2 + 6;
+        const maxR = Math.min(w, h) * 0.43;
+        const limit = Math.min(PRIMES.length, 260);
+        const maxP = PRIMES[limit - 1];
+        const scale = maxR / Math.sqrt(maxP);
+
+        for (let i = 0; i < limit; i++) {
+          const p = PRIMES[i];
+          const r = Math.sqrt(p) * scale;
+          const th = 2 * Math.PI * Math.sqrt(p);
+          const px = cx + Math.cos(th) * r;
+          const py = cy + Math.sin(th) * r;
+          const isCur = i === state.primeIdx;
+          const isTwin = (i > 0 && p - PRIMES[i - 1] === 2) || (i + 1 < limit && PRIMES[i + 1] - p === 2);
+
+          if (isCur) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(px, py, 6.2 + state.primeFlash * 3, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = isTwin ? '#fb7185' : (i < state.primeIdx ? '#38bdf8' : 'rgba(148, 163, 184, 0.35)');
+            ctx.beginPath();
+            ctx.arc(px, py, isTwin ? 2.8 : 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        const curP = PRIMES[state.primeIdx];
+        state.metricLabels = ['Prime pₖ', 'Next Gap gₖ', 'Note Pitch', 'Type'];
+        state.metrics = [
+          `${curP}`,
+          `${state.lastGap}`,
+          `${Math.round(state.lastFreq || state.param)} Hz`,
+          state.lastGap === 2 ? 'Twin Prime' : (state.lastGap >= 12 ? 'Prime Desert' : 'Standard')
+        ];
+      }
+
+      function renderCollatz(ctx, w, h, dt) {
+        state.collatzTimer -= dt * state.speed;
+        const seq = state.collatzSeq;
+        if (state.collatzTimer <= 0) {
+          state.collatzIdx = (state.collatzIdx + 1) % seq.length;
+          const val = seq[state.collatzIdx];
+          const spread = Number(state.param) / 10;
+          const rawF = 110 * Math.pow(2, (Math.log2(val) / 13) * (1.2 + spread * 1.8));
+          const f = quantizeFreq(rawF, state.tuning);
+          state.lastFreq = f;
+          const isOddJump = state.collatzIdx > 0 && val > seq[state.collatzIdx - 1];
+          triggerPluck(f, isOddJump, isOddJump ? 0.24 : 0.2);
+          state.collatzTimer = 0.16;
+        }
+
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 48, padR = 20, padT = 40, padB = 30;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const maxLog = Math.max(4, ...seq.map(v => Math.log2(v)));
+
+        // Path
+        ctx.beginPath();
+        seq.forEach((v, i) => {
+          const x = padL + (i / Math.max(1, seq.length - 1)) * pw;
+          const y = padT + ph * (1 - Math.log2(v) / maxLog);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Active trail
+        ctx.beginPath();
+        for (let i = 0; i <= state.collatzIdx; i++) {
+          const x = padL + (i / Math.max(1, seq.length - 1)) * pw;
+          const y = padT + ph * (1 - Math.log2(seq[i]) / maxLog);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        const cx = padL + (state.collatzIdx / Math.max(1, seq.length - 1)) * pw;
+        const cy = padT + ph * (1 - Math.log2(seq[state.collatzIdx]) / maxLog);
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`max ${Math.max(...seq).toLocaleString()}`, padL - 6, padT + 4);
+        ctx.fillText('1', padL - 6, padT + ph);
+
+        const curVal = seq[state.collatzIdx];
+        state.metricLabels = ['Step', 'Value n', 'Note Pitch', 'Rule Next'];
+        state.metrics = [
+          `${state.collatzIdx + 1} / ${seq.length}`,
+          curVal.toLocaleString(),
+          `${Math.round(state.lastFreq || 220)} Hz`,
+          curVal % 2 === 0 ? 'n / 2 (↓)' : '3n + 1 (↑)'
+        ];
+      }
+
+      function renderLorenz(ctx, w, h, dt) {
+        const substeps = Math.max(1, Math.round(state.speed * 3));
+        const rho = Number(state.param);
+        for (let i = 0; i < substeps; i++) stepLorenz(0.0085, rho);
+
+        const { x, y, z } = state.lorenz;
+        const rawF = 110 * Math.pow(2, ((y + 26) / 52) * 1.9);
+        state.lastFreq = rawF;
+        if (activeNodes && activeNodes.type === 'lorenz') {
+          const now = audioCtx.currentTime;
+          activeNodes.oscs[0].frequency.setTargetAtTime(rawF, now, 0.04);
+          activeNodes.oscs[1].frequency.setTargetAtTime(rawF * 1.503, now, 0.04);
+          activeNodes.filter.frequency.setTargetAtTime(220 + Math.max(0, z) * 48, now, 0.04);
+          if (activeNodes.pan) activeNodes.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, x / 22)), now, 0.04);
+        }
+
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        const trail = state.lorenzTrail;
+        const cx = w / 2, cy = h * 0.56;
+        const scale = Math.min(w, h) / 62;
+        const ang = state.time * 0.14;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+
+        for (let i = 1; i < trail.length; i++) {
+          const p0 = trail[i - 1], p1 = trail[i];
+          const x0 = p0.x * ca - p0.y * sa;
+          const x1 = p1.x * ca - p1.y * sa;
+          const t = i / trail.length;
+          ctx.strokeStyle = `hsla(${195 + t * 115}, 92%, ${45 + t * 25}%, ${0.12 + t * 0.85})`;
+          ctx.lineWidth = 1 + t * 2.2;
+          ctx.beginPath();
+          ctx.moveTo(cx + x0 * scale, cy - (p0.z - 25) * scale);
+          ctx.lineTo(cx + x1 * scale, cy - (p1.z - 25) * scale);
+          ctx.stroke();
+        }
+
+        const hx = x * ca - y * sa;
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(cx + hx * scale, cy - (z - 25) * scale, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        state.metricLabels = ['x (Pan)', 'z (Filter)', 'y (Pitch)', 'Rayleigh ρ'];
+        state.metrics = [
+          x.toFixed(1),
+          z.toFixed(1),
+          `${Math.round(rawF)} Hz`,
+          `${rho}`
+        ];
+      }
+
+      function renderPhi(ctx, w, h, dt) {
+        state.phiTimer -= dt * state.speed;
+        if (state.phiTimer <= 0) {
+          addPhiSeed(true);
+          state.phiTimer = 0.24;
+        }
+
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2 + 6;
+        const maxR = Math.min(w, h) * 0.42;
+        const seeds = state.phiSeeds;
+        const maxRNorm = Math.max(1, seeds.length ? seeds[seeds.length - 1].rNorm : 1);
+        const minRNorm = seeds.length ? seeds[0].rNorm : 0;
+
+        for (let i = 0; i < seeds.length; i++) {
+          const s = seeds[i];
+          s.age += dt;
+          const frac = (s.rNorm - minRNorm) / Math.max(0.01, maxRNorm - minRNorm);
+          const r = Math.max(4, frac * maxR);
+          const px = cx + Math.cos(s.theta) * r;
+          const py = cy + Math.sin(s.theta) * r;
+          const glow = Math.max(0, 1 - s.age * 1.3);
+          const hue = 35 + frac * 165;
+
+          ctx.fillStyle = `hsla(${hue}, 95%, ${58 + glow * 32}%, ${0.35 + frac * 0.65})`;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2 + frac * 3.8 + glow * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        state.metricLabels = ['Seed k', 'Angle (°)', 'Chime Pitch', 'Irrationality'];
+        state.metrics = [
+          `#${state.phiCount}`,
+          `${(137.5078 + Number(state.param)).toFixed(2)}°`,
+          `${Math.round(state.lastFreq || 260)} Hz`,
+          Math.abs(Number(state.param)) < 0.3 ? 'Maximal (φ)' : 'Rational-near'
+        ];
+      }
+
+      // ============================================================
+      // Waveform & Spectrum Readout Canvases
+      // ============================================================
+      function drawScopes() {
+        const wD = resizeCanvas(waveCanvas);
+        const sD = resizeCanvas(specCanvas);
+        wctx.setTransform(wD.dpr, 0, 0, wD.dpr, 0, 0);
+        sctx.setTransform(sD.dpr, 0, 0, sD.dpr, 0, 0);
+
+        wctx.fillStyle = '#03050a';
+        wctx.fillRect(0, 0, wD.w, wD.h);
+        sctx.fillStyle = '#03050a';
+        sctx.fillRect(0, 0, sD.w, sD.h);
+
+        // Center line on waveform
+        wctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+        wctx.lineWidth = 1;
+        wctx.beginPath();
+        wctx.moveTo(0, wD.h / 2);
+        wctx.lineTo(wD.w, wD.h / 2);
+        wctx.stroke();
+
+        if (state.playing && analyser) {
+          analyser.getByteTimeDomainData(timeData);
+          analyser.getByteFrequencyData(freqData);
+
+          wctx.beginPath();
+          for (let i = 0; i < timeData.length; i++) {
+            const x = (i / (timeData.length - 1)) * wD.w;
+            const v = (timeData[i] - 128) / 128;
+            const y = wD.h / 2 + v * (wD.h * 0.42);
+            if (i === 0) wctx.moveTo(x, y);
+            else wctx.lineTo(x, y);
+          }
+          wctx.strokeStyle = '#38bdf8';
+          wctx.lineWidth = 1.8;
+          wctx.stroke();
+
+          const bins = 64;
+          const bw = sD.w / bins;
+          for (let i = 0; i < bins; i++) {
+            const idx = Math.floor(Math.pow(i / bins, 1.8) * (freqData.length * 0.6));
+            const val = freqData[idx] / 255;
+            const bh = val * (sD.h - 22);
+            sctx.fillStyle = `hsla(${195 + i * 1.9}, 92%, 62%, ${0.35 + val * 0.65})`;
+            sctx.fillRect(i * bw + 1, sD.h - bh, Math.max(1, bw - 2), bh);
+          }
+        } else {
+          // Analytical preview wave when paused so UI is always alive
+          const f = (state.lastFreq || 220) / 110;
+          wctx.beginPath();
+          for (let x = 0; x <= wD.w; x += 2) {
+            const t = (x / wD.w) * Math.PI * 2 * Math.max(1, Math.min(8, f));
+            const y = wD.h / 2 + Math.sin(t + state.time * 2.5) * (wD.h * 0.22) * (0.7 + 0.3 * Math.cos(t * 0.5));
+            if (x === 0) wctx.moveTo(x, y);
+            else wctx.lineTo(x, y);
+          }
+          wctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          wctx.lineWidth = 1.6;
+          wctx.stroke();
+
+          const bars = 28;
+          const bw = sD.w / bars;
+          for (let i = 0; i < bars; i++) {
+            const peak = state.preset === 'shepard'
+              ? (i % 4 === 1 ? 0.55 : 0.08)
+              : Math.exp(-Math.pow((i - 8) / 5, 2)) * 0.42;
+            const bh = peak * (sD.h - 26);
+            sctx.fillStyle = 'rgba(167, 139, 250, 0.38)';
+            sctx.fillRect(i * bw + 2, sD.h - bh, Math.max(1, bw - 4), bh);
+          }
+        }
+      }
+
+      // ============================================================
+      // Main Animation Loop
+      // ============================================================
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        state.time += dt;
+
+        const dim = resizeCanvas(mainCanvas);
+        mctx.setTransform(dim.dpr, 0, 0, dim.dpr, 0, 0);
+
+        if (state.preset === 'shepard') renderShepard(mctx, dim.w, dim.h, dt);
+        else if (state.preset === 'zeta') renderZeta(mctx, dim.w, dim.h, dt);
+        else if (state.preset === 'chladni') renderChladni(mctx, dim.w, dim.h, dt);
+        else if (state.preset === 'primes') renderPrimes(mctx, dim.w, dim.h, dt);
+        else if (state.preset === 'collatz') renderCollatz(mctx, dim.w, dim.h, dt);
+        else if (state.preset === 'lorenz') renderLorenz(mctx, dim.w, dim.h, dt);
+        else if (state.preset === 'phi') renderPhi(mctx, dim.w, dim.h, dt);
+
+        updateMetrics();
+        drawScopes();
+        requestAnimationFrame(frame);
+      }
+
+      // Initial render setup
+      selectPreset('shepard');
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
