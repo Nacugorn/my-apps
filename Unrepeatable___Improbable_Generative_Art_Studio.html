@@ -479,6 +479,75 @@
       gap: 10px;
     }
 
+    /* Key Banner Above Stage */
+    .key-banner {
+      width: 100%;
+      border-radius: 14px;
+      background: rgba(14, 17, 23, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .key-banner-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .key-banner textarea {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+
+    /* Info '?' Button & Modal */
+    .info-btn {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+    }
+
+    .info-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge-default {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #6ee7b7;
+    }
+
     .modal-actions {
       display: flex;
       flex-wrap: wrap;
@@ -512,6 +581,21 @@
   <main class="workspace">
     <section class="stage">
       <div class="stage-inner">
+        <div class="key-banner">
+          <div class="key-banner-row">
+            <div class="label-row">
+              <span style="font-size:12px;font-weight:600;color:#ffffff;">Full Unrepeatable Key</span>
+              <span id="entropyStats" class="mono" style="font-size:10px;color:#94a3b8;">1 in 2²⁵⁶</span>
+              <button type="button" class="info-btn" data-info="key" aria-label="About the key and probability">?</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button id="btnCopySeed" class="btn-text">Copy Full Key</button>
+              <button id="btnApplySeed" class="btn-subtle">Visualize Key</button>
+            </div>
+          </div>
+          <textarea id="seedInput" rows="2" spellcheck="false" aria-label="Full Unrepeatable Key"></textarea>
+        </div>
+
         <div class="canvas-frame">
           <canvas id="previewCanvas"></canvas>
           <div id="renderOverlay" class="render-overlay">
@@ -522,7 +606,7 @@
 
         <div class="stage-meta">
           <div id="previewMeta" class="mono">Seed Space: 2²⁵⁶ (1.16 × 10⁷⁷)</div>
-          <div id="presetCallout">Preset Lens: <span class="text-sky-300 font-medium">Current Reality</span></div>
+          <div id="presetCallout">Preset Lens: <span class="text-sky-300 font-medium">Observer / Meaning</span></div>
         </div>
       </div>
 
@@ -531,11 +615,14 @@
 
     <aside class="sidebar">
       <div class="field">
-        <label for="modeSelect" class="field-label">Visual Medium</label>
+        <div class="label-row">
+          <label for="modeSelect" class="field-label">Visual Medium</label>
+          <button type="button" class="info-btn" data-info="mode" aria-label="About current visual medium math">?</button>
+        </div>
         <select id="modeSelect">
           <option value="stars">Deep-Field Starfield (Night Sky)</option>
           <option value="galaxy">Spiral Galaxy &amp; Core Dust</option>
-          <option value="eclipse">Solar Eclipse Corona (OLED)</option>
+          <option value="eclipse" selected>Solar Eclipse Corona (OLED)</option>
           <option value="aurora_curtains">Aurora Curtains (Magnetic Drapery)</option>
           <option value="magfield">Magnetic Field Lines (Dipole Silk)</option>
           <option value="nebula">Nebula Filament Veil (Gas Ribbons)</option>
@@ -543,16 +630,20 @@
           <option value="well">Spacetime Gravity Well (Curved Rings)</option>
           <option value="strata">Luminous Strata (Agate Contours)</option>
           <option value="snowflake">Dendritic Snowflake (6-Fold Crystal)</option>
-          <option value="pollock" selected>Action Drip Field (Pollock-Inspired)</option>
+          <option value="pollock">Action Drip Field (Pollock-Inspired)</option>
           <option value="polytope4d">4D Polytope Shadow (SO(4) Tesseract)</option>
           <option value="quasicrystal">Quasicrystal (Aperiodic Fringe)</option>
           <option value="turing">Turing Morphogenesis (Edge-of-Order Coral)</option>
+          <option value="zeta">Riemann Zeta Spiral (Critical Line)</option>
         </select>
         <p id="modeDesc" class="field-help"></p>
       </div>
 
       <div class="field">
-        <label for="paletteSelect" class="field-label">Palette</label>
+        <div class="label-row">
+          <label for="paletteSelect" class="field-label">Palette</label>
+          <button type="button" class="info-btn" data-info="palette" aria-label="About palettes">?</button>
+        </div>
         <select id="paletteSelect">
           <option value="sand">Gallery Sand (Alabaster / Stone / Gold)</option>
           <option value="aurora" selected>Obsidian Aurora (Slate / Cyan / Violet)</option>
@@ -562,10 +653,14 @@
       </div>
 
       <div class="field">
-        <label for="presetSelect" class="field-label">Improbability Preset Lens</label>
+        <div class="label-row">
+          <label for="presetSelect" class="field-label">Improbability Preset Lens</label>
+          <span class="badge-default">Observer / Meaning ★</span>
+          <button type="button" class="info-btn" data-info="preset" aria-label="About preset lenses">?</button>
+        </div>
         <select id="presetSelect">
-          <option value="meaning">Observer / Meaning (Pleasing Uniqueness)</option>
-          <option value="reality" selected>Current Reality (Thermodynamic Drift)</option>
+          <option value="meaning" selected>★ Observer / Meaning — Default (Pleasing Uniqueness)</option>
+          <option value="reality">Current Reality (Thermodynamic Drift)</option>
           <option value="info">Information Theory (High-Entropy Identity)</option>
           <option value="compute">Simulation Budget (Bespoke Detail)</option>
         </select>
@@ -574,13 +669,16 @@
 
       <div class="card-box">
         <div class="field">
-          <label for="resSelect" class="field-label">PNG Export Resolution</label>
+          <div class="label-row">
+            <label for="resSelect" class="field-label">PNG Export Resolution</label>
+            <button type="button" class="info-btn" data-info="res" aria-label="About resolution and export">?</button>
+          </div>
           <select id="resSelect" class="mono">
             <option value="1290x2796">1290 × 2796 (iPhone Pro Max Wallpaper)</option>
             <option value="1179x2556">1179 × 2556 (iPhone Lock / Home Screen)</option>
             <option value="1320x2868">1320 × 2868 (iPhone 16 Pro Max 6.9")</option>
             <option value="1206x2622">1206 × 2622 (iPhone 16 Pro 6.3")</option>
-            <option value="1920x1080" selected>1920 × 1080 (Full HD 16:9)</option>
+            <option value="1920x1080">1920 × 1080 (Full HD 16:9)</option>
             <option value="2560x1440">2560 × 1440 (2K QHD 16:9)</option>
             <option value="3840x2160">3840 × 2160 (4K UHD 16:9)</option>
             <option value="2048x2048">2048 × 2048 (Square Print 1:1)</option>
@@ -590,25 +688,16 @@
 
         <label class="checkbox-row">
           <span>Include museum plaque footer</span>
-          <input id="plaqueToggle" type="checkbox" checked />
+          <input id="plaqueToggle" type="checkbox" />
         </label>
       </div>
 
       <div class="card-box">
         <div class="row-between">
-          <span style="font-size:12px;font-weight:600;color:#ffffff;">Full Unrepeatable Key</span>
-          <button id="btnCopySeed" class="btn-text">Copy Full Key</button>
-        </div>
-        <textarea id="seedInput" rows="3" spellcheck="false"></textarea>
-        <div class="row-between">
-          <button id="btnApplySeed" class="btn-subtle" style="flex:1;">Visualize Key</button>
-          <span id="entropyStats" class="mono" style="font-size:10px;color:#94a3b8;">1 in 2²⁵⁶</span>
-        </div>
-      </div>
-
-      <div class="card-box">
-        <div class="row-between">
-          <span style="font-size:12px;font-weight:600;color:#ffffff;">Custom JSON Presets</span>
+          <div class="label-row">
+            <span style="font-size:12px;font-weight:600;color:#ffffff;">Custom JSON Presets</span>
+            <button type="button" class="info-btn" data-info="json" aria-label="About JSON presets">?</button>
+          </div>
           <span id="customStatus" class="mono" style="font-size:10px;color:#94a3b8;">Shareable</span>
         </div>
         <div class="row-between">
@@ -648,6 +737,16 @@
           <a id="exportDownloadLink" download="unrepeatable.png" class="btn-link btn-accent">Download File</a>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal-backdrop hidden">
+    <div class="modal-panel" style="max-width:460px;">
+      <div class="row-between">
+        <h2 id="infoModalTitle" style="margin:0;font-size:15px;font-weight:600;color:#ffffff;">About</h2>
+        <button id="btnCloseInfo" class="btn-subtle">Close</button>
+      </div>
+      <div id="infoModalBody" style="font-size:12.5px;color:#cbd5e1;line-height:1.58;display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
@@ -702,7 +801,8 @@
         pollock: { label: 'Action Drip Field', desc: 'Ballistic paint arcs, velocity-varied splatters, and layered pigment inspired by action painting.' },
         polytope4d: { label: '4D Polytope Shadow', desc: 'Full 6-plane SO(4) rotation of a tesseract and inner seed constellation projected into 2D.' },
         quasicrystal: { label: 'Quasicrystal', desc: 'Incommensurate wave interference (5-, 7-, or 9-fold symmetry)—tight order that mathematically never repeats.' },
-        turing: { label: 'Turing Morphogenesis', desc: 'Self-organized reaction-diffusion coral ridges right on the knife-edge between biology and chaos.' }
+        turing: { label: 'Turing Morphogenesis', desc: 'Self-organized reaction-diffusion coral ridges right on the knife-edge between biology and chaos.' },
+        zeta: { label: 'Riemann Zeta Spiral', desc: 'Exact Dirichlet eta / Borwein evaluation of ζ(1/2 + it) sweeping through real non-trivial zeros at the glowing origin, framed by off-line ghost echoes.' }
       };
 
       const PRESETS = {
@@ -727,11 +827,11 @@
       // State (max richness & balanced texture baked in)
       const state = {
         seedHex: '',
-        mode: 'pollock',
+        mode: 'eclipse',
         palette: 'aurora',
-        preset: 'reality',
+        preset: 'meaning',
         res: '1920x1080',
-        plaque: true
+        plaque: false
       };
 
       // Elements
@@ -777,7 +877,7 @@
         stars: 'STF', galaxy: 'GLX', eclipse: 'ECL',
         aurora_curtains: 'ARC', magfield: 'MAG', nebula: 'NEB',
         silk: 'SLK', well: 'WLL', strata: 'STR',
-        snowflake: 'SNW', pollock: 'PLK', polytope4d: 'P4D', quasicrystal: 'QSC', turing: 'TRG'
+        snowflake: 'SNW', pollock: 'PLK', polytope4d: 'P4D', quasicrystal: 'QSC', turing: 'TRG', zeta: 'ZTS'
       };
       const PAL_CODES = { sand: 'SND', aurora: 'AUR', moss: 'MOS', ember: 'EMB', custom: 'CST' };
       const PRESET_CODES = { meaning: 'MNG', reality: 'RLT', info: 'INF', compute: 'CMP' };
@@ -935,6 +1035,7 @@
           case 'polytope4d': renderPolytope4D(ctx, W, H, minDim, rand, pal); break;
           case 'quasicrystal': renderQuasicrystal(ctx, W, H, minDim, rand, pal); break;
           case 'turing': renderTuring(ctx, W, H, minDim, rand, pal); break;
+          case 'zeta': renderZetaSpiral(ctx, W, H, minDim, rand, pal); break;
           default: renderPollock(ctx, W, H, minDim, rand, pal);
         }
 
@@ -2111,6 +2212,172 @@
         ctx.drawImage(off, (W - dw) / 2, (H - dh) / 2, dw, dh);
       }
 
+      // 10. Riemann Zeta Spiral (Exact Borwein alternating-series acceleration, 100% offline)
+      let __borweinCache = null;
+      function getBorweinTables(N = 84) {
+        if (__borweinCache && __borweinCache.N === N) return __borweinCache;
+        // BigInt exact binomial-sum weights for Borwein's Dirichlet eta acceleration
+        const d = new Array(N + 1);
+        let sum = 0n;
+        const nBig = BigInt(N);
+        const fact = (m) => {
+          let r = 1n;
+          for (let i = 2n; i <= BigInt(m); i++) r *= i;
+          return r;
+        };
+        for (let k = 0; k <= N; k++) {
+          let term;
+          if (k === 0) {
+            term = nBig;
+          } else {
+            term = (nBig * fact(N + k - 1) * (4n ** BigInt(k))) / (fact(N - k) * fact(2 * k));
+          }
+          sum += term;
+          d[k] = sum;
+        }
+        const dn = d[N];
+        const weights = new Float64Array(N);
+        const logs = new Float64Array(N);
+        const signs = new Float64Array(N);
+        for (let k = 0; k < N; k++) {
+          // Safe floating-point ratio via scaled BigInt division
+          const scaled = ((dn - d[k]) * 1000000000000000n) / dn;
+          weights[k] = Number(scaled) / 1e15;
+          logs[k] = Math.log(k + 1);
+          signs[k] = (k % 2 === 0) ? 1.0 : -1.0;
+        }
+        __borweinCache = { N, weights, logs, signs, ln2: Math.log(2) };
+        return __borweinCache;
+      }
+
+      function evalZeta(sigma, t, tbl) {
+        const { N, weights, logs, signs, ln2 } = tbl;
+        let sr = 0, si = 0;
+        for (let k = 0; k < N; k++) {
+          const n1 = k + 1;
+          const amp = weights[k] * signs[k] * Math.pow(n1, -sigma);
+          const ang = -t * logs[k];
+          sr += amp * Math.cos(ang);
+          si += amp * Math.sin(ang);
+        }
+        const twoAmp = Math.pow(2, 1 - sigma);
+        const twoAng = -t * ln2;
+        const dr = 1 - twoAmp * Math.cos(twoAng);
+        const di = -twoAmp * Math.sin(twoAng);
+        const denom = dr * dr + di * di || 1e-18;
+        return [(sr * dr + si * di) / denom, (si * dr - sr * di) / denom];
+      }
+
+      function renderZetaSpiral(ctx, W, H, minDim, rand, pal) {
+        paintSpaceBackdrop(ctx, W, H, minDim, rand, pal);
+        scatterStars(ctx, W, H, minDim, rand, 420, 6);
+
+        const tbl = getBorweinTables(84);
+        const cx = W / 2;
+        const cy = H / 2;
+        const rot = rand() * Math.PI * 2;
+        const cosR = Math.cos(rot), sinR = Math.sin(rot);
+
+        // Seed picks a genuine window along the critical line (accurate up to t ~ 108)
+        const tSpan = 36 + rand() * 52;
+        const tStart = rand() * Math.max(0.5, 102 - tSpan);
+        const tEnd = tStart + tSpan;
+        const steps = 2200;
+        const scale = minDim * (0.115 + rand() * 0.045);
+
+        const toScreen = (zr, zi) => {
+          const rx = zr * cosR - zi * sinR;
+          const ry = zr * sinR + zi * cosR;
+          return [cx + rx * scale, cy + ry * scale];
+        };
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Two subtle off-line "ghost" echoes showing why σ = 1/2 is unique
+        const offsets = [-(0.06 + rand() * 0.06), (0.06 + rand() * 0.06)];
+        for (let oi = 0; oi < offsets.length; oi++) {
+          const sigma = 0.5 + offsets[oi];
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i += 2) {
+            const t = tStart + (i / steps) * (tEnd - tStart);
+            const [zr, zi] = evalZeta(sigma, t, tbl);
+            const [px, py] = toScreen(zr, zi);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = pal.tones[(oi + 1) % pal.tones.length];
+          ctx.globalAlpha = 0.14;
+          ctx.lineWidth = Math.max(0.7, minDim / 1150);
+          ctx.stroke();
+        }
+
+        // Primary critical-line ribbon ζ(1/2 + it) with smooth chromatic progression
+        const segLen = 22;
+        let prevPt = null;
+        const zeroHits = [];
+        let prevMag = 999, prevPrevMag = 999;
+
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const t = tStart + frac * (tEnd - tStart);
+          const [zr, zi] = evalZeta(0.5, t, tbl);
+          const mag = Math.hypot(zr, zi);
+          const [px, py] = toScreen(zr, zi);
+
+          // Detect real local minima passing straight through zero
+          if (i > 2 && prevMag < 0.08 && prevMag < prevPrevMag && prevMag < mag) {
+            zeroHits.push(t);
+          }
+          prevPrevMag = prevMag;
+          prevMag = mag;
+
+          if (prevPt) {
+            const colA = pal.tones[Math.floor(frac * pal.tones.length) % pal.tones.length];
+            const colB = pal.tones[(Math.floor(frac * pal.tones.length) + 1) % pal.tones.length];
+            ctx.strokeStyle = colA;
+            ctx.globalAlpha = 0.55;
+            ctx.lineWidth = Math.max(1.2, (minDim / 700) * (0.9 + Math.min(1.8, 0.35 / (mag + 0.15))));
+            ctx.beginPath();
+            ctx.moveTo(prevPt[0], prevPt[1]);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Delicate bright core highlight along fast arcs
+            if (i % segLen === 0) {
+              ctx.fillStyle = colB;
+              ctx.globalAlpha = 0.32;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(1.1, minDim / 680), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          prevPt = [px, py];
+        }
+
+        // Luminous glowing origin marker where every real non-trivial zero threads through (0, 0)
+        const og = ctx.createRadialGradient(cx, cy, 0, cx, cy, minDim * 0.065);
+        og.addColorStop(0, '#ffffff');
+        og.addColorStop(0.18, pal.tones[0] + 'cc');
+        og.addColorStop(0.5, pal.tones[1] + '33');
+        og.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = og;
+        ctx.beginPath();
+        ctx.arc(cx, cy, minDim * 0.065, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp subtle origin reticle
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = Math.max(0.8, minDim / 1200);
+        ctx.beginPath();
+        ctx.arc(cx, cy, minDim * 0.016, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Render Preview
       function updatePreview() {
         const target = parseRes(state.res);
@@ -2373,7 +2640,116 @@
         reader.readAsText(file);
       });
 
+      // Info Box Content (underlying operation & math)
+      const MODE_MATH = {
+        stars: 'Places 1,850+ stars with power-law magnitudes (mag = r⁴·²), realistic blackbody star temperatures, faint elliptical galaxies, a diagonal screen-blended dust band, and 4-point diffraction spikes on the brightest giants.',
+        galaxy: 'Samples 3,200 star points along logarithmic spiral arms (θ = t·tightness + arm offset) with Gaussian radial scatter, soft nebula puffs, and an elliptical tilt projection.',
+        eclipse: 'Renders 420 Bezier coronal plasma streamers modulated by 2D value noise around an occulting lunar disc, topped with a radial diamond-ring glint.',
+        aurora_curtains: 'Draws vertical gradient drapery curtains displaced along noise-driven waves, with shimmer intensity modulated by higher-frequency noise across a starfield.',
+        magfield: 'Integrates 220 dipole vector field lines (B = r₁/|r₁|³ − r₂/|r₂|³) between two offset magnetic poles with subtle curl turbulence.',
+        nebula: 'Layers additive translucent cloud puffs beneath 190 wide curl-noise gas ribbons, pierced by crisp foreground stars.',
+        silk: 'Traces 920 streamlines through a smooth 2D multi-octave value-noise angle field (θ = noise(x,y) · twist) with variable alpha and width.',
+        well: 'Maps 68 concentric polar rings warped by angular frame-dragging and harmonic radial ripples into a dark central event horizon with a 0° north marker.',
+        strata: 'Stacks 44 filled noise-modulated contour bands from top to bottom resembling sedimentary cross-sections and agate slices.',
+        snowflake: 'Builds a 6-fold symmetric crystal recipe (branch spacing, angles, tertiary frost needles, tip plates) once from the seed and rotates it 6× by 60°.',
+        pollock: 'Simulates 78 ballistic paint strokes with momentum, random acceleration, speed-dependent line width (faster = thinner), gravity pools, and flicked droplets.',
+        polytope4d: 'Rotates all 16 vertices of a 4D hypercube (tesseract) and 64 hypersphere points across all 6 planes of SO(4), then applies double perspective projection (4D→3D→2D).',
+        quasicrystal: 'Sums N incommensurate cosine plane waves at irrational relative angles (5-, 7-, 9-, or 11-fold symmetry), creating crisp crystalline order that mathematically never repeats.',
+        turing: 'Runs 1,100 iterations of Gray-Scott reaction-diffusion PDEs (∂A/∂t = Dₐ∇²A − AB² + f(1−A), ∂B/∂t = Dᵦ∇²B + AB² − (k+f)B) seeded from your key.',
+        zeta: 'Precomputes exact BigInt Borwein alternating-series weights (N=84) to evaluate the Dirichlet eta function η(s) and Riemann zeta ζ(s) = η(s)/(1−2¹⁻ˢ) along the critical line Re(s)=½, threading real non-trivial zeros straight through (0,0).'
+      };
+
+      const infoModal = document.getElementById('infoModal');
+      const infoModalTitle = document.getElementById('infoModalTitle');
+      const infoModalBody = document.getElementById('infoModalBody');
+      const btnCloseInfo = document.getElementById('btnCloseInfo');
+
+      function openInfo(kind) {
+        let title = 'How It Works';
+        let paragraphs = [];
+
+        if (kind === 'key') {
+          title = 'Full Unrepeatable Key & Odds';
+          paragraphs = [
+            'When you open the app or tap <strong>Regenerate Key</strong>, your device pulls <strong>32 random bytes (256 bits)</strong> from its built-in cryptographic random generator (<span class="mono">crypto.getRandomValues</span>), powered by real hardware timing jitter and OS entropy.',
+            'Those 32 bytes become 64 hex characters—representing <strong>2²⁵⁶ ≈ 1.16 × 10⁷⁷</strong> unique keys (roughly the number of atoms in the observable universe).',
+            '<strong>The chance this exact key or image is ever randomly generated again is practically nil.</strong> Even if all 8.2 billion people on Earth generated 100 pieces every day for 100 years, the odds of a single duplicate anywhere would be about <strong>1 in 2.6 × 10⁴⁴</strong>.',
+            'The short front tag (e.g. <span class="mono">PLK-AUR-RLT-</span>) stamps your chosen medium, palette, and lens so pasting a key into <strong>Visualize Key</strong> always rebuilds the exact same piece using a deterministic <span class="mono">xoshiro128**</span> generator.'
+          ];
+        } else if (kind === 'mode') {
+          const m = MODES[state.mode] || MODES.pollock;
+          title = `Math Behind: ${m.label}`;
+          paragraphs = [
+            MODE_MATH[state.mode] || m.desc,
+            'Every random angle, star position, wave phase, or stroke velocity comes in exact sequence from your 256-bit key—so identical keys always produce identical artwork.'
+          ];
+        } else if (kind === 'palette') {
+          title = 'Color Palettes';
+          paragraphs = [
+            'Palettes supply the background gradient and tone swatches used by each renderer without altering the underlying 256-bit geometry or key entropy.',
+            'If you import a custom <span class="mono">.json</span> theme, it registers cleanly under the <span class="mono">CST</span> key prefix.'
+          ];
+        } else if (kind === 'preset') {
+          title = 'Improbability Preset Lens';
+          paragraphs = [
+            'Each lens applies a deterministic visual post-pass over the <em>exact same</em> 256-bit artwork to frame it through a different rulebook:',
+            '<strong>Current Reality:</strong> Warm thermodynamic patina, deeper directional shadows, and subtle weathering.',
+            '<strong>★ Observer / Meaning (Default):</strong> Balanced natural contrast and gentle gallery vignette tuned for human eyes.',
+            '<strong>Information Theory:</strong> Crisp high-contrast signal boost with an optical calibration ring and tick marks.',
+            '<strong>Simulation Budget:</strong> Quantized 6-level contour banding over a subtle compute grid.'
+          ];
+        } else if (kind === 'res') {
+          title = 'Screen Resolution & Offline Export';
+          paragraphs = [
+            'At startup, the app auto-detects your device’s physical pixel resolution (<span class="mono">screen.width × DPR</span> by <span class="mono">screen.height × DPR</span>) and pins it at the top of the list as the default.',
+            'Because every artwork is generated mathematically from the seed, exporting at a larger resolution redraws fresh crisp geometry—not a blurry stretch.'
+          ];
+        } else if (kind === 'json') {
+          title = 'Custom JSON Presets';
+          paragraphs = [
+            'Export saves the current style, palette colors, lens, resolution, plaque flag, and seed as a human-readable <span class="mono">.json</span> file using offline browser APIs.',
+            'Edit any hex colors or set <span class="mono">"seedHex": "random"</span> in a text editor, then tap <strong>Import .json</strong> to share custom themes with anyone completely offline.'
+          ];
+        }
+
+        infoModalTitle.textContent = title;
+        infoModalBody.innerHTML = paragraphs.map(p => `<p style="margin:0;">${p}</p>`).join('');
+        infoModal.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.info-btn').forEach(btn => {
+        btn.addEventListener('click', () => openInfo(btn.getAttribute('data-info')));
+      });
+      btnCloseInfo.addEventListener('click', () => infoModal.classList.add('hidden'));
+      infoModal.addEventListener('click', (e) => {
+        if (e.target === infoModal) infoModal.classList.add('hidden');
+      });
+
+      // Auto-detect device screen resolution & pin it as top default option
+      function initScreenResolutionDefault() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 4);
+        const sw = Math.max(320, Math.round((window.screen && window.screen.width ? window.screen.width : window.innerWidth || 1280) * dpr));
+        const sh = Math.max(320, Math.round((window.screen && window.screen.height ? window.screen.height : window.innerHeight || 720) * dpr));
+        const val = `${sw}x${sh}`;
+        const label = `${sw} × ${sh} (Your Screen — Default)`;
+
+        // If exact size already exists, move it to top and label it
+        const existing = Array.from(resSelect.options).find(o => o.value === val);
+        if (existing) {
+          existing.textContent = label;
+          resSelect.insertBefore(existing, resSelect.firstChild);
+        } else {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = label;
+          resSelect.insertBefore(opt, resSelect.firstChild);
+        }
+        resSelect.value = val;
+        state.res = val;
+      }
+
       // Init
+      initScreenResolutionDefault();
       state.seedHex = generateSeedHex();
       updatePreview();
     })();
